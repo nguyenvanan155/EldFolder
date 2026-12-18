@@ -1,0 +1,111 @@
+import PhotosUI
+import SwiftUI
+
+struct FolderStyleEditorView: View {
+    @Binding var folder: Folder
+    @State private var photoItem: PhotosPickerItem?
+
+    private let symbols = [
+        "square.grid.3x3.fill", "folder.fill", "star.fill", "heart.fill",
+        "gamecontroller.fill", "music.note", "camera.fill", "message.fill",
+        "briefcase.fill", "graduationcap.fill", "cart.fill", "house.fill",
+        "bolt.fill", "flame.fill", "leaf.fill", "airplane",
+        "dumbbell.fill", "book.fill", "film.fill", "globe",
+    ]
+    private let emojis = ["📁", "⭐️", "❤️", "🎮", "🎵", "📸", "💬", "💼",
+                          "🎓", "🛒", "🏠", "⚡️", "🔥", "🌿", "✈️", "💪"]
+
+    var body: some View {
+        Form {
+            Section("style.preview") {
+                HStack {
+                    Spacer()
+                    FolderIconView(folder: folder, size: 96)
+                    Spacer()
+                }
+                .listRowBackground(Color.clear)
+            }
+
+            Section("style.kind") {
+                Picker("style.kind", selection: $folder.style.iconKind) {
+                    Text("style.kind.symbol").tag(FolderIconKind.sfSymbol)
+                    Text("style.kind.emoji").tag(FolderIconKind.emoji)
+                    Text("style.kind.gradient").tag(FolderIconKind.gradient)
+                    Text("style.kind.photo").tag(FolderIconKind.customImage)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+
+                switch folder.style.iconKind {
+                case .sfSymbol:
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5),
+                              spacing: 12) {
+                        ForEach(symbols, id: \.self) { symbol in
+                            Image(systemName: symbol)
+                                .font(.title3)
+                                .frame(width: 44, height: 44)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .fill(folder.style.symbolName == symbol
+                                              ? Color.accentColor.opacity(0.25)
+                                              : Color.secondary.opacity(0.12)))
+                                .onTapGesture {
+                                    folder.style.symbolName = symbol
+                                    Haptics.tap()
+                                }
+                        }
+                    }
+                case .emoji:
+                    TextField("style.emoji", text: $folder.style.emoji)
+                        .font(.title2)
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8),
+                              spacing: 8) {
+                        ForEach(emojis, id: \.self) { emoji in
+                            Text(emoji)
+                                .font(.title3)
+                                .onTapGesture { folder.style.emoji = emoji }
+                        }
+                    }
+                case .gradient:
+                    EmptyView()
+                case .customImage:
+                    PhotosPicker(selection: $photoItem, matching: .images) {
+                        Label("style.choosePhoto", systemImage: "photo.on.rectangle")
+                    }
+                }
+            }
+
+            Section {
+                ColorPicker("style.color1", selection: colorBinding(\.colorHex1))
+                ColorPicker("style.color2", selection: colorBinding(\.colorHex2))
+                Picker("style.corner", selection: $folder.style.cornerStyle) {
+                    Text("corner.rounded").tag(CornerStyle.rounded)
+                    Text("corner.squircle").tag(CornerStyle.squircle)
+                    Text("corner.circle").tag(CornerStyle.circle)
+                    Text("corner.sharp").tag(CornerStyle.sharp)
+                }
+                Toggle("style.transparent", isOn: $folder.style.transparent)
+            }
+        }
+        .navigationTitle("style.title")
+        .onChange(of: photoItem) { _, item in
+            guard let item else { return }
+            Task {
+                guard let data = try? await item.loadTransferable(type: Data.self),
+                      let image = UIImage(data: data) else { return }
+                let cropped = image.centerCroppedSquare()
+                let fileName = "folder-\(folder.id).png"
+                if IconStore.save(image: cropped, fileName: fileName) != nil {
+                    folder.style.customImageFileName = fileName
+                }
+            }
+        }
+    }
+
+    private func colorBinding(_ keyPath: WritableKeyPath<FolderStyle, String>) -> Binding<Color> {
+        Binding(
+            get: { Color(hex: folder.style[keyPath: keyPath]) },
+            set: { folder.style[keyPath: keyPath] = $0.hexString }
+        )
+    }
+}

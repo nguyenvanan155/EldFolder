@@ -1,0 +1,2236 @@
+[
+ {
+  "name": "Facebook",
+  "urlScheme": "fb://",
+  "bundleID": "com.facebook.Facebook",
+  "trackID": 284882215,
+  "symbol": "f.circle.fill",
+  "colorHex": "#1877F2"
+ },
+ {
+  "name": "Messenger",
+  "urlScheme": "fb-messenger://",
+  "bundleID": "com.facebook.Messenger",
+  "trackID": 454638411,
+  "symbol": "message.fill",
+  "colorHex": "#A033FF"
+ },
+ {
+  "name": "Instagram",
+  "urlScheme": "instagram://",
+  "bundleID": "com.burbn.instagram",
+  "trackID": 389801252,
+  "symbol": "camera.fill",
+  "colorHex": "#E1306C"
+ },
+ {
+  "name": "TikTok",
+  "urlScheme": "snssdk1233://",
+  "bundleID": "com.zhiliaoapp.musically",
+  "trackID": 835599320,
+  "symbol": "music.note",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "YouTube",
+  "urlScheme": "youtube://",
+  "bundleID": "com.google.ios.youtube",
+  "trackID": 544007664,
+  "symbol": "play.rectangle.fill",
+  "colorHex": "#FF0000"
+ },
+ {
+  "name": "Zalo",
+  "urlScheme": "zalo://",
+  "symbol": "bubble.left.fill",
+  "colorHex": "#0068FF"
+ },
+ {
+  "name": "Telegram",
+  "urlScheme": "tg://",
+  "bundleID": "ph.telegra.Telegraph",
+  "trackID": 686449807,
+  "symbol": "paperplane.fill",
+  "colorHex": "#229ED9"
+ },
+ {
+  "name": "WhatsApp",
+  "urlScheme": "whatsapp://",
+  "bundleID": "net.whatsapp.WhatsApp",
+  "trackID": 310633997,
+  "symbol": "phone.fill",
+  "colorHex": "#25D366"
+ },
+ {
+  "name": "Shopee",
+  "urlScheme": "shopee://",
+  "symbol": "bag.fill",
+  "colorHex": "#EE4D2D"
+ },
+ {
+  "name": "Spotify",
+  "urlScheme": "spotify://",
+  "bundleID": "com.spotify.client",
+  "trackID": 324684580,
+  "symbol": "music.note.list",
+  "colorHex": "#1DB954"
+ },
+ {
+  "name": "Gmail",
+  "urlScheme": "googlegmail://",
+  "bundleID": "com.google.Gmail",
+  "trackID": 422689480,
+  "symbol": "envelope.fill",
+  "colorHex": "#EA4335"
+ },
+ {
+  "name": "Google Maps",
+  "urlScheme": "comgooglemaps://",
+  "bundleID": "com.google.Maps",
+  "trackID": 585027354,
+  "symbol": "map.fill",
+  "colorHex": "#34A853"
+ },
+ {
+  "name": "Chrome",
+  "urlScheme": "googlechrome://",
+  "bundleID": "com.google.chrome.ios",
+  "trackID": 535886823,
+  "symbol": "globe",
+  "colorHex": "#4285F4"
+ },
+ {
+  "name": "ChatGPT",
+  "urlScheme": "chatgpt://",
+  "bundleID": "com.openai.chat",
+  "trackID": 6448311069,
+  "symbol": "sparkles",
+  "colorHex": "#10A37F"
+ },
+ {
+  "name": "Threads",
+  "urlScheme": "barcelona://",
+  "bundleID": "com.burbn.barcelona",
+  "trackID": 6446901002,
+  "symbol": "at",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "X",
+  "urlScheme": "twitter://",
+  "bundleID": "com.atebits.Tweetie2",
+  "trackID": 333903271,
+  "symbol": "xmark",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Snapchat",
+  "urlScheme": "snapchat://",
+  "bundleID": "com.toyopagroup.picaboo",
+  "trackID": 447188370,
+  "symbol": "camera.viewfinder",
+  "colorHex": "#B8A600"
+ },
+ {
+  "name": "Discord",
+  "urlScheme": "discord://",
+  "bundleID": "com.hammerandchisel.discord",
+  "trackID": 985746746,
+  "symbol": "headphones",
+  "colorHex": "#5865F2"
+ },
+ {
+  "name": "Netflix",
+  "urlScheme": "nflx://",
+  "bundleID": "com.netflix.Netflix",
+  "trackID": 363590051,
+  "symbol": "film.fill",
+  "colorHex": "#E50914"
+ },
+ {
+  "name": "CapCut",
+  "urlScheme": "capcut://",
+  "symbol": "scissors",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Grab",
+  "urlScheme": "grab://",
+  "symbol": "car.fill",
+  "colorHex": "#00B14F"
+ },
+ {
+  "name": "MoMo",
+  "urlScheme": "momo://",
+  "symbol": "wallet.pass.fill",
+  "colorHex": "#A50064"
+ },
+ {
+  "name": "Lazada",
+  "urlScheme": "lazada://",
+  "symbol": "cart.fill",
+  "colorHex": "#0F146D"
+ },
+ {
+  "name": "Google Drive",
+  "urlScheme": "googledrive://",
+  "bundleID": "com.google.Drive",
+  "trackID": 507874739,
+  "symbol": "folder.fill",
+  "colorHex": "#FBBC04"
+ },
+ {
+  "name": "Google Photos",
+  "urlScheme": "googlephotos://",
+  "bundleID": "com.google.photos",
+  "trackID": 962194608,
+  "symbol": "photo.on.rectangle",
+  "colorHex": "#4285F4"
+ },
+ {
+  "name": "Outlook",
+  "urlScheme": "ms-outlook://",
+  "bundleID": "com.microsoft.Office.Outlook",
+  "trackID": 951937596,
+  "symbol": "envelope.badge.fill",
+  "colorHex": "#0072C6"
+ },
+ {
+  "name": "Teams",
+  "urlScheme": "msteams://",
+  "bundleID": "com.microsoft.skype.teams",
+  "trackID": 1113153706,
+  "symbol": "person.2.fill",
+  "colorHex": "#6264A7"
+ },
+ {
+  "name": "Zoom",
+  "urlScheme": "zoomus://",
+  "bundleID": "us.zoom.videomeetings",
+  "trackID": 546505307,
+  "symbol": "video.fill",
+  "colorHex": "#2D8CFF"
+ },
+ {
+  "name": "Notion",
+  "urlScheme": "notion://",
+  "bundleID": "notion.id",
+  "trackID": 1232780281,
+  "symbol": "note.text",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Canva",
+  "urlScheme": "canva://",
+  "bundleID": "com.canva.CanvaEditor",
+  "trackID": 897446215,
+  "symbol": "paintbrush.fill",
+  "colorHex": "#00C4CC"
+ },
+ {
+  "name": "Pinterest",
+  "urlScheme": "pinterest://",
+  "bundleID": "pinterest",
+  "trackID": 429047995,
+  "symbol": "pin.fill",
+  "colorHex": "#E60023"
+ },
+ {
+  "name": "Reddit",
+  "urlScheme": "reddit://",
+  "bundleID": "com.reddit.Reddit",
+  "trackID": 1064216828,
+  "symbol": "bubble.right.fill",
+  "colorHex": "#FF4500"
+ },
+ {
+  "name": "LinkedIn",
+  "urlScheme": "linkedin://",
+  "bundleID": "com.linkedin.LinkedIn",
+  "trackID": 288429040,
+  "symbol": "person.crop.square.fill",
+  "colorHex": "#0A66C2"
+ },
+ {
+  "name": "Twitch",
+  "urlScheme": "twitch://",
+  "bundleID": "tv.twitch",
+  "trackID": 460177396,
+  "symbol": "play.tv.fill",
+  "colorHex": "#9146FF"
+ },
+ {
+  "name": "Amazon",
+  "urlScheme": "amazon://",
+  "bundleID": "com.amazon.Amazon",
+  "trackID": 297606951,
+  "symbol": "cart.fill",
+  "colorHex": "#FF9900"
+ },
+ {
+  "name": "PayPal",
+  "urlScheme": "paypal://",
+  "bundleID": "com.yourcompany.PPClient",
+  "trackID": 283646709,
+  "symbol": "dollarsign.circle.fill",
+  "colorHex": "#003087"
+ },
+ {
+  "name": "Airbnb",
+  "urlScheme": "airbnb://",
+  "bundleID": "com.airbnb.app",
+  "trackID": 401626263,
+  "symbol": "house.fill",
+  "colorHex": "#FF5A5F"
+ },
+ {
+  "name": "Booking.com",
+  "urlScheme": "booking://",
+  "bundleID": "com.booking.BookingApp",
+  "trackID": 367003839,
+  "symbol": "bed.double.fill",
+  "colorHex": "#003580"
+ },
+ {
+  "name": "Uber",
+  "urlScheme": "uber://",
+  "bundleID": "com.ubermedia.iphone",
+  "trackID": 368677368,
+  "symbol": "car.fill",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Duolingo",
+  "urlScheme": "duolingo://",
+  "bundleID": "com.duolingo.DuolingoMobile",
+  "trackID": 570060128,
+  "symbol": "graduationcap.fill",
+  "colorHex": "#58CC02"
+ },
+ {
+  "name": "GitHub",
+  "urlScheme": "github://",
+  "bundleID": "com.github.stormbreaker.prod",
+  "trackID": 1477376905,
+  "symbol": "chevron.left.forwardslash.chevron.right",
+  "colorHex": "#24292E"
+ },
+ {
+  "name": "Claude",
+  "urlScheme": "claude://",
+  "bundleID": "com.anthropic.claude",
+  "trackID": 6473753684,
+  "symbol": "sparkles",
+  "colorHex": "#D97757"
+ },
+ {
+  "name": "Gemini",
+  "urlScheme": "googlegemini://",
+  "symbol": "sparkles",
+  "colorHex": "#4796E3"
+ },
+ {
+  "name": "Viber",
+  "urlScheme": "viber://",
+  "bundleID": "com.viber",
+  "trackID": 382617920,
+  "symbol": "phone.bubble.fill",
+  "colorHex": "#7360F2"
+ },
+ {
+  "name": "Signal",
+  "urlScheme": "sgnl://",
+  "bundleID": "org.whispersystems.signal",
+  "trackID": 874139669,
+  "symbol": "lock.fill",
+  "colorHex": "#3A76F0"
+ },
+ {
+  "name": "LINE",
+  "urlScheme": "line://",
+  "bundleID": "jp.naver.line",
+  "trackID": 443904275,
+  "symbol": "message.fill",
+  "colorHex": "#06C755"
+ },
+ {
+  "name": "WeChat",
+  "urlScheme": "weixin://",
+  "bundleID": "com.tencent.xin",
+  "trackID": 414478124,
+  "symbol": "message.fill",
+  "colorHex": "#07C160"
+ },
+ {
+  "name": "SoundCloud",
+  "urlScheme": "soundcloud://",
+  "bundleID": "com.soundcloud.TouchApp",
+  "trackID": 336353151,
+  "symbol": "waveform",
+  "colorHex": "#FF5500"
+ },
+ {
+  "name": "Shazam",
+  "urlScheme": "shazam://",
+  "bundleID": "com.shazam.Shazam",
+  "trackID": 284993459,
+  "symbol": "waveform.circle.fill",
+  "colorHex": "#0088FF"
+ },
+ {
+  "name": "Roblox",
+  "urlScheme": "roblox://",
+  "bundleID": "com.roblox.robloxmobile",
+  "trackID": 431946152,
+  "symbol": "gamecontroller.fill",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Google Docs",
+  "urlScheme": "googledocs://",
+  "bundleID": "com.google.Docs",
+  "trackID": 842842640,
+  "symbol": "doc.text.fill",
+  "colorHex": "#4285F4"
+ },
+ {
+  "name": "Google Sheets",
+  "urlScheme": "googlesheets://",
+  "bundleID": "com.google.Sheets",
+  "trackID": 842849113,
+  "symbol": "tablecells.fill",
+  "colorHex": "#34A853"
+ },
+ {
+  "name": "Google Slides",
+  "urlScheme": "googleslides://",
+  "bundleID": "com.google.Slides",
+  "trackID": 879478102,
+  "symbol": "rectangle.on.rectangle",
+  "colorHex": "#FBBC04"
+ },
+ {
+  "name": "Google Meet",
+  "urlScheme": "googlemeet://",
+  "bundleID": "com.google.meetings",
+  "trackID": 1013231476,
+  "symbol": "video.fill",
+  "colorHex": "#00832D"
+ },
+ {
+  "name": "Google Translate",
+  "urlScheme": "googletranslate://",
+  "bundleID": "com.google.Translate",
+  "trackID": 414706506,
+  "symbol": "character.bubble.fill",
+  "colorHex": "#4285F4"
+ },
+ {
+  "name": "YouTube Music",
+  "urlScheme": "youtubemusic://",
+  "bundleID": "com.google.ios.youtubemusic",
+  "trackID": 1017492454,
+  "symbol": "music.note",
+  "colorHex": "#FF0000"
+ },
+ {
+  "name": "Microsoft Word",
+  "urlScheme": "ms-word://",
+  "bundleID": "com.microsoft.Office.Word",
+  "trackID": 586447913,
+  "symbol": "doc.fill",
+  "colorHex": "#2B579A"
+ },
+ {
+  "name": "Microsoft Excel",
+  "urlScheme": "ms-excel://",
+  "bundleID": "com.microsoft.Office.Excel",
+  "trackID": 586683407,
+  "symbol": "tablecells.fill",
+  "colorHex": "#217346"
+ },
+ {
+  "name": "Microsoft PowerPoint",
+  "urlScheme": "ms-powerpoint://",
+  "bundleID": "com.microsoft.Office.Powerpoint",
+  "trackID": 586449534,
+  "symbol": "play.rectangle.fill",
+  "colorHex": "#B7472A"
+ },
+ {
+  "name": "OneNote",
+  "urlScheme": "onenote://",
+  "bundleID": "com.microsoft.onenote",
+  "trackID": 410395246,
+  "symbol": "note.text",
+  "colorHex": "#7719AA"
+ },
+ {
+  "name": "OneDrive",
+  "urlScheme": "onedrive://",
+  "bundleID": "com.microsoft.skydrive",
+  "trackID": 477537958,
+  "symbol": "cloud.fill",
+  "colorHex": "#0364B8"
+ },
+ {
+  "name": "Microsoft Edge",
+  "urlScheme": "microsoft-edge://",
+  "bundleID": "com.microsoft.msedge",
+  "trackID": 1288723196,
+  "symbol": "globe",
+  "colorHex": "#0C88D8"
+ },
+ {
+  "name": "Copilot",
+  "urlScheme": "microsoftcopilot://",
+  "symbol": "sparkles",
+  "colorHex": "#5B5BD6"
+ },
+ {
+  "name": "Skype",
+  "urlScheme": "skype://",
+  "bundleID": "com.skype.skype",
+  "trackID": 304878510,
+  "symbol": "video.fill",
+  "colorHex": "#00AFF0"
+ },
+ {
+  "name": "Slack",
+  "urlScheme": "slack://",
+  "bundleID": "com.tinyspeck.chatlyio",
+  "trackID": 618783545,
+  "symbol": "number",
+  "colorHex": "#611F69"
+ },
+ {
+  "name": "Trello",
+  "urlScheme": "trello://",
+  "bundleID": "com.fogcreek.trello",
+  "trackID": 461504587,
+  "symbol": "rectangle.3.group.fill",
+  "colorHex": "#0079BF"
+ },
+ {
+  "name": "Asana",
+  "urlScheme": "asana://",
+  "bundleID": "com.asana.app",
+  "trackID": 489969512,
+  "symbol": "checkmark.circle.fill",
+  "colorHex": "#F06A6A"
+ },
+ {
+  "name": "Todoist",
+  "urlScheme": "todoist://",
+  "bundleID": "com.todoist.ios",
+  "trackID": 572688855,
+  "symbol": "checkmark.circle",
+  "colorHex": "#E44332"
+ },
+ {
+  "name": "Evernote",
+  "urlScheme": "evernote://",
+  "bundleID": "com.evernote.iPhone.Evernote",
+  "trackID": 281796108,
+  "symbol": "note.text",
+  "colorHex": "#00A82D"
+ },
+ {
+  "name": "Dropbox",
+  "urlScheme": "dbapi-1://",
+  "bundleID": "com.getdropbox.Dropbox",
+  "trackID": 327630330,
+  "symbol": "archivebox.fill",
+  "colorHex": "#0061FF"
+ },
+ {
+  "name": "1Password",
+  "urlScheme": "onepassword://",
+  "bundleID": "com.agilebits.onepassword-ios",
+  "trackID": 568903335,
+  "symbol": "key.fill",
+  "colorHex": "#0572EC"
+ },
+ {
+  "name": "Bitwarden",
+  "urlScheme": "bitwarden://",
+  "bundleID": "com.8bit.bitwarden",
+  "trackID": 1137397744,
+  "symbol": "shield.fill",
+  "colorHex": "#175DDC"
+ },
+ {
+  "name": "Figma",
+  "urlScheme": "figma://",
+  "bundleID": "com.figma.Figma",
+  "trackID": 1152747299,
+  "symbol": "paintpalette.fill",
+  "colorHex": "#1E1E1E"
+ },
+ {
+  "name": "Perplexity",
+  "urlScheme": "perplexity://",
+  "bundleID": "ai.perplexity.app",
+  "trackID": 1668000334,
+  "symbol": "magnifyingglass",
+  "colorHex": "#20808D"
+ },
+ {
+  "name": "KakaoTalk",
+  "urlScheme": "kakaotalk://",
+  "bundleID": "com.iwilab.KakaoTalk",
+  "trackID": 362057947,
+  "symbol": "message.fill",
+  "colorHex": "#B8A600"
+ },
+ {
+  "name": "VK",
+  "urlScheme": "vk://",
+  "bundleID": "com.vk.vkclient",
+  "trackID": 564177498,
+  "symbol": "person.2.fill",
+  "colorHex": "#0077FF"
+ },
+ {
+  "name": "BeReal",
+  "urlScheme": "bereal://",
+  "bundleID": "com.bereal.ft",
+  "trackID": 1459645446,
+  "symbol": "camera.fill",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Bluesky",
+  "urlScheme": "bluesky://",
+  "bundleID": "xyz.blueskyweb.app",
+  "trackID": 6444370199,
+  "symbol": "cloud.fill",
+  "colorHex": "#0085FF"
+ },
+ {
+  "name": "Mastodon",
+  "urlScheme": "mastodon://",
+  "symbol": "at",
+  "colorHex": "#6364FF"
+ },
+ {
+  "name": "Quora",
+  "urlScheme": "quora://",
+  "bundleID": "com.quora.app.mobile",
+  "trackID": 456034437,
+  "symbol": "questionmark.circle.fill",
+  "colorHex": "#B92B27"
+ },
+ {
+  "name": "Medium",
+  "urlScheme": "medium://",
+  "bundleID": "com.medium.reader",
+  "trackID": 828256236,
+  "symbol": "text.book.closed.fill",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Tumblr",
+  "urlScheme": "tumblr://",
+  "bundleID": "com.tumblr.tumblr",
+  "trackID": 305343404,
+  "symbol": "textformat",
+  "colorHex": "#36465D"
+ },
+ {
+  "name": "Disney+",
+  "urlScheme": "disneyplus://",
+  "bundleID": "com.disney.disneyplus",
+  "trackID": 1446075923,
+  "symbol": "sparkles.tv.fill",
+  "colorHex": "#113CCF"
+ },
+ {
+  "name": "Prime Video",
+  "urlScheme": "aiv://",
+  "bundleID": "com.amazon.aiv.AIVApp",
+  "trackID": 545519333,
+  "symbol": "play.rectangle.fill",
+  "colorHex": "#00A8E1"
+ },
+ {
+  "name": "Hulu",
+  "urlScheme": "hulu://",
+  "bundleID": "com.hulu.plus",
+  "trackID": 376510438,
+  "symbol": "play.tv.fill",
+  "colorHex": "#1CE783"
+ },
+ {
+  "name": "Max",
+  "urlScheme": "max://",
+  "symbol": "play.tv.fill",
+  "colorHex": "#002BE7"
+ },
+ {
+  "name": "Apple Music",
+  "urlScheme": "music://",
+  "symbol": "music.note",
+  "colorHex": "#FA2D48"
+ },
+ {
+  "name": "Picsart",
+  "urlScheme": "picsart://",
+  "bundleID": "com.picsart.studio",
+  "trackID": 587366035,
+  "symbol": "wand.and.stars",
+  "colorHex": "#C209C1"
+ },
+ {
+  "name": "Lightroom",
+  "urlScheme": "lightroom://",
+  "bundleID": "com.adobe.lrmobilephone",
+  "trackID": 878783582,
+  "symbol": "camera.aperture",
+  "colorHex": "#31A8FF"
+ },
+ {
+  "name": "VSCO",
+  "urlScheme": "vsco://",
+  "bundleID": "co.visualsupply.cam",
+  "trackID": 588013838,
+  "symbol": "camera.filters",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Snapseed",
+  "urlScheme": "snapseed://",
+  "bundleID": "com.google.Snapseed",
+  "trackID": 439438619,
+  "symbol": "leaf.fill",
+  "colorHex": "#3C9A4E"
+ },
+ {
+  "name": "iMovie",
+  "urlScheme": "imovie://",
+  "symbol": "film.fill",
+  "colorHex": "#A259FF"
+ },
+ {
+  "name": "VN Video Editor",
+  "urlScheme": "vn://",
+  "symbol": "scissors",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Adobe Acrobat",
+  "urlScheme": "adobeacrobat://",
+  "bundleID": "com.adobe.Adobe-Reader",
+  "trackID": 469337564,
+  "symbol": "doc.richtext.fill",
+  "colorHex": "#EC1C24"
+ },
+ {
+  "name": "eBay",
+  "urlScheme": "ebay://",
+  "bundleID": "com.ebay.iphone",
+  "trackID": 282614216,
+  "symbol": "tag.fill",
+  "colorHex": "#E53238"
+ },
+ {
+  "name": "AliExpress",
+  "urlScheme": "aliexpress://",
+  "bundleID": "com.alibaba.aliexpresshd",
+  "trackID": 436672029,
+  "symbol": "cart.fill",
+  "colorHex": "#E62E04"
+ },
+ {
+  "name": "Etsy",
+  "urlScheme": "etsy://",
+  "bundleID": "com.etsy.etsyforios",
+  "trackID": 477128284,
+  "symbol": "bag.fill",
+  "colorHex": "#F1641E"
+ },
+ {
+  "name": "SHEIN",
+  "urlScheme": "shein://",
+  "bundleID": "com.zzkko",
+  "trackID": 878577184,
+  "symbol": "tshirt.fill",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Temu",
+  "urlScheme": "temu://",
+  "symbol": "cart.fill",
+  "colorHex": "#FB7701"
+ },
+ {
+  "name": "IKEA",
+  "urlScheme": "ikea://",
+  "symbol": "sofa.fill",
+  "colorHex": "#0058A3"
+ },
+ {
+  "name": "Walmart",
+  "urlScheme": "walmart://",
+  "bundleID": "com.walmart.electronics",
+  "trackID": 338137227,
+  "symbol": "cart.fill",
+  "colorHex": "#0071CE"
+ },
+ {
+  "name": "Target",
+  "urlScheme": "target://",
+  "bundleID": "com.target.Target",
+  "trackID": 297430070,
+  "symbol": "target",
+  "colorHex": "#CC0000"
+ },
+ {
+  "name": "Agoda",
+  "urlScheme": "agoda://",
+  "bundleID": "com.agoda.app",
+  "trackID": 440676901,
+  "symbol": "bed.double.fill",
+  "colorHex": "#5392F9"
+ },
+ {
+  "name": "Expedia",
+  "urlScheme": "expedia://",
+  "bundleID": "com.expedia.booking",
+  "trackID": 427916203,
+  "symbol": "airplane",
+  "colorHex": "#FFC72C"
+ },
+ {
+  "name": "TripAdvisor",
+  "urlScheme": "tripadvisor://",
+  "bundleID": "com.tripadvisor.LocalPicks",
+  "trackID": 284876795,
+  "symbol": "location.fill",
+  "colorHex": "#34E0A1"
+ },
+ {
+  "name": "Lyft",
+  "urlScheme": "lyft://",
+  "bundleID": "com.zimride.instant",
+  "trackID": 529379082,
+  "symbol": "car.fill",
+  "colorHex": "#FF00BF"
+ },
+ {
+  "name": "Waze",
+  "urlScheme": "waze://",
+  "bundleID": "com.waze.iphone",
+  "trackID": 323229106,
+  "symbol": "location.north.fill",
+  "colorHex": "#33CCFF"
+ },
+ {
+  "name": "Citymapper",
+  "urlScheme": "citymapper://",
+  "bundleID": "com.citymapper.app",
+  "trackID": 469463298,
+  "symbol": "tram.fill",
+  "colorHex": "#39B54A"
+ },
+ {
+  "name": "DoorDash",
+  "urlScheme": "doordash://",
+  "bundleID": "com.dd.doordash",
+  "trackID": 719972451,
+  "symbol": "takeoutbag.and.cup.and.straw.fill",
+  "colorHex": "#EB1700"
+ },
+ {
+  "name": "Uber Eats",
+  "urlScheme": "ubereats://",
+  "bundleID": "com.ubercab.UberEats",
+  "trackID": 1058959277,
+  "symbol": "takeoutbag.and.cup.and.straw.fill",
+  "colorHex": "#06C167"
+ },
+ {
+  "name": "Grubhub",
+  "urlScheme": "grubhub://",
+  "bundleID": "com.grubhub.app",
+  "trackID": 302920553,
+  "symbol": "takeoutbag.and.cup.and.straw.fill",
+  "colorHex": "#F63440"
+ },
+ {
+  "name": "Starbucks",
+  "urlScheme": "starbucks://",
+  "bundleID": "com.starbucks.mystarbucks",
+  "trackID": 331177714,
+  "symbol": "cup.and.saucer.fill",
+  "colorHex": "#00704A"
+ },
+ {
+  "name": "McDonald's",
+  "urlScheme": "mcdonalds://",
+  "symbol": "takeoutbag.and.cup.and.straw.fill",
+  "colorHex": "#FFC72C"
+ },
+ {
+  "name": "Venmo",
+  "urlScheme": "venmo://",
+  "bundleID": "net.kortina.labs.Venmo",
+  "trackID": 351727428,
+  "symbol": "dollarsign.circle.fill",
+  "colorHex": "#008CFF"
+ },
+ {
+  "name": "Cash App",
+  "urlScheme": "cashapp://",
+  "bundleID": "com.squareup.cash",
+  "trackID": 711923939,
+  "symbol": "dollarsign.circle.fill",
+  "colorHex": "#00D632"
+ },
+ {
+  "name": "Binance",
+  "urlScheme": "binance://",
+  "bundleID": "com.czzhao.binance",
+  "trackID": 1436799971,
+  "symbol": "bitcoinsign.circle.fill",
+  "colorHex": "#F0B90B"
+ },
+ {
+  "name": "Coinbase",
+  "urlScheme": "coinbase://",
+  "bundleID": "com.coinbase.Coinbase",
+  "trackID": 886427730,
+  "symbol": "bitcoinsign.circle.fill",
+  "colorHex": "#0052FF"
+ },
+ {
+  "name": "Robinhood",
+  "urlScheme": "robinhood://",
+  "bundleID": "com.robinhood.release.Robinhood",
+  "trackID": 938003185,
+  "symbol": "chart.line.uptrend.xyaxis",
+  "colorHex": "#00C805"
+ },
+ {
+  "name": "Revolut",
+  "urlScheme": "revolut://",
+  "bundleID": "com.revolut.revolut",
+  "trackID": 932493382,
+  "symbol": "creditcard.fill",
+  "colorHex": "#0666EB"
+ },
+ {
+  "name": "Wise",
+  "urlScheme": "wise://",
+  "bundleID": "com.transferwise.TransferWise",
+  "trackID": 612261027,
+  "symbol": "globe",
+  "colorHex": "#9FE870"
+ },
+ {
+  "name": "Khan Academy",
+  "urlScheme": "khanacademy://",
+  "bundleID": "org.khanacademy.Khan-Academy",
+  "trackID": 469863705,
+  "symbol": "graduationcap.fill",
+  "colorHex": "#14BF96"
+ },
+ {
+  "name": "Coursera",
+  "urlScheme": "coursera://",
+  "bundleID": "org.coursera.Coursera",
+  "trackID": 736535961,
+  "symbol": "graduationcap.fill",
+  "colorHex": "#0056D2"
+ },
+ {
+  "name": "Udemy",
+  "urlScheme": "udemy://",
+  "bundleID": "com.udemy.ios",
+  "trackID": 562413829,
+  "symbol": "play.rectangle.fill",
+  "colorHex": "#A435F0"
+ },
+ {
+  "name": "Quizlet",
+  "urlScheme": "quizlet://",
+  "bundleID": "com.quizlet.Quizlet",
+  "trackID": 546473125,
+  "symbol": "rectangle.on.rectangle",
+  "colorHex": "#4255FF"
+ },
+ {
+  "name": "Anki",
+  "urlScheme": "anki://",
+  "bundleID": "net.ichi2.anki",
+  "trackID": 373493387,
+  "symbol": "rectangle.stack.fill",
+  "colorHex": "#1899D6"
+ },
+ {
+  "name": "Minecraft",
+  "urlScheme": "minecraft://",
+  "bundleID": "com.mojang.minecraftpe",
+  "trackID": 479516143,
+  "symbol": "cube.fill",
+  "colorHex": "#5B8731"
+ },
+ {
+  "name": "Pokémon GO",
+  "urlScheme": "pokemongo://",
+  "bundleID": "com.nianticlabs.pokemongo",
+  "trackID": 1094591345,
+  "symbol": "location.circle.fill",
+  "colorHex": "#FFCB05"
+ },
+ {
+  "name": "Candy Crush",
+  "urlScheme": "candycrush://",
+  "bundleID": "com.midasplayer.apps.candycrushsaga",
+  "trackID": 553834731,
+  "symbol": "circle.grid.3x3.fill",
+  "colorHex": "#FF6B9D"
+ },
+ {
+  "name": "PUBG Mobile",
+  "urlScheme": "pubgmobile://",
+  "symbol": "gamecontroller.fill",
+  "colorHex": "#F2A900"
+ },
+ {
+  "name": "Free Fire",
+  "urlScheme": "freefire://",
+  "symbol": "gamecontroller.fill",
+  "colorHex": "#FF6A00"
+ },
+ {
+  "name": "Genshin Impact",
+  "urlScheme": "genshin://",
+  "symbol": "sparkles",
+  "colorHex": "#4A90D9"
+ },
+ {
+  "name": "Clash of Clans",
+  "urlScheme": "clashofclans://",
+  "bundleID": "com.supercell.magic",
+  "trackID": 529479190,
+  "symbol": "shield.fill",
+  "colorHex": "#FFB800"
+ },
+ {
+  "name": "Among Us",
+  "urlScheme": "amongus://",
+  "bundleID": "com.innersloth.amongus",
+  "trackID": 1351168404,
+  "symbol": "person.fill",
+  "colorHex": "#C51111"
+ },
+ {
+  "name": "Strava",
+  "urlScheme": "strava://",
+  "bundleID": "com.strava.stravaride",
+  "trackID": 426826309,
+  "symbol": "figure.run",
+  "colorHex": "#FC4C02"
+ },
+ {
+  "name": "MyFitnessPal",
+  "urlScheme": "myfitnesspal://",
+  "bundleID": "com.myfitnesspal.mfp",
+  "trackID": 341232718,
+  "symbol": "fork.knife",
+  "colorHex": "#0066EE"
+ },
+ {
+  "name": "Headspace",
+  "urlScheme": "headspace://",
+  "bundleID": "com.getsomeheadspace.headspace",
+  "trackID": 493145008,
+  "symbol": "brain.head.profile",
+  "colorHex": "#F47D31"
+ },
+ {
+  "name": "Calm",
+  "urlScheme": "calm://",
+  "bundleID": "com.calm.calm",
+  "trackID": 571800810,
+  "symbol": "leaf.fill",
+  "colorHex": "#4A90D9"
+ },
+ {
+  "name": "Nike Run Club",
+  "urlScheme": "nrc://",
+  "bundleID": "com.nike.nikeplusgps",
+  "trackID": 387771637,
+  "symbol": "figure.run",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "VLC",
+  "urlScheme": "vlc://",
+  "bundleID": "org.videolan.vlc-ios",
+  "trackID": 650377962,
+  "symbol": "play.circle.fill",
+  "colorHex": "#FF7900"
+ },
+ {
+  "name": "NordVPN",
+  "urlScheme": "nordvpn://",
+  "bundleID": "com.nordvpn.NordVPN",
+  "trackID": 905953485,
+  "symbol": "lock.shield.fill",
+  "colorHex": "#4687FF"
+ },
+ {
+  "name": "ExpressVPN",
+  "urlScheme": "expressvpn://",
+  "bundleID": "com.expressvpn.ExpressVPN",
+  "trackID": 886492891,
+  "symbol": "lock.shield.fill",
+  "colorHex": "#DA3940"
+ },
+ {
+  "name": "Proton VPN",
+  "urlScheme": "protonvpn://",
+  "bundleID": "ch.protonvpn.ios",
+  "trackID": 1437005085,
+  "symbol": "lock.shield.fill",
+  "colorHex": "#6D4AFF"
+ },
+ {
+  "name": "Speedtest",
+  "urlScheme": "speedtest://",
+  "bundleID": "com.ookla.speedtest",
+  "trackID": 300704847,
+  "symbol": "gauge.with.needle.fill",
+  "colorHex": "#141526"
+ },
+ {
+  "name": "Authy",
+  "urlScheme": "authy://",
+  "bundleID": "com.authy.authy",
+  "trackID": 494168017,
+  "symbol": "key.fill",
+  "colorHex": "#EC1C24"
+ },
+ {
+  "name": "Google Authenticator",
+  "urlScheme": "googleauthenticator://",
+  "bundleID": "com.google.Authenticator",
+  "trackID": 388497605,
+  "symbol": "key.fill",
+  "colorHex": "#4285F4"
+ },
+ {
+  "name": "Termius",
+  "urlScheme": "termius://",
+  "bundleID": "com.crystalnix.termius",
+  "trackID": 549039908,
+  "symbol": "terminal.fill",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Tiki",
+  "urlScheme": "tiki://",
+  "symbol": "cart.fill",
+  "colorHex": "#1A94FF"
+ },
+ {
+  "name": "Be",
+  "urlScheme": "be://",
+  "symbol": "car.fill",
+  "colorHex": "#FFD400"
+ },
+ {
+  "name": "Gojek",
+  "urlScheme": "gojek://",
+  "symbol": "motorcycle.fill",
+  "colorHex": "#00AA13"
+ },
+ {
+  "name": "ZaloPay",
+  "urlScheme": "zalopay://",
+  "symbol": "wallet.pass.fill",
+  "colorHex": "#0068FF"
+ },
+ {
+  "name": "ViettelPay",
+  "urlScheme": "viettelpay://",
+  "symbol": "wallet.pass.fill",
+  "colorHex": "#EE0033"
+ },
+ {
+  "name": "ShopeeFood",
+  "urlScheme": "shopeefood://",
+  "symbol": "takeoutbag.and.cup.and.straw.fill",
+  "colorHex": "#EE4D2D"
+ },
+ {
+  "name": "FPT Play",
+  "urlScheme": "fptplay://",
+  "symbol": "play.tv.fill",
+  "colorHex": "#F26522"
+ },
+ {
+  "name": "VieON",
+  "urlScheme": "vieon://",
+  "symbol": "play.tv.fill",
+  "colorHex": "#E50914"
+ },
+ {
+  "name": "TV360",
+  "urlScheme": "tv360://",
+  "symbol": "play.tv.fill",
+  "colorHex": "#EE0033"
+ },
+ {
+  "name": "Zing MP3",
+  "urlScheme": "zingmp3://",
+  "symbol": "music.note",
+  "colorHex": "#7200A1"
+ },
+ {
+  "name": "Nhaccuatui",
+  "urlScheme": "nct://",
+  "symbol": "music.note",
+  "colorHex": "#2DAAE1"
+ },
+ {
+  "name": "VnExpress",
+  "urlScheme": "vnexpress://",
+  "symbol": "newspaper.fill",
+  "colorHex": "#9F224E"
+ },
+ {
+  "name": "Tuổi Trẻ",
+  "urlScheme": "tuoitre://",
+  "symbol": "newspaper.fill",
+  "colorHex": "#E31E24"
+ },
+ {
+  "name": "Kenh14",
+  "urlScheme": "kenh14://",
+  "symbol": "newspaper.fill",
+  "colorHex": "#FF6A00"
+ },
+ {
+  "name": "Vietcombank",
+  "urlScheme": "vcb://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#007A33"
+ },
+ {
+  "name": "Techcombank",
+  "urlScheme": "tcb://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#E30613"
+ },
+ {
+  "name": "MB Bank",
+  "urlScheme": "mbbank://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#0033A0"
+ },
+ {
+  "name": "BIDV",
+  "urlScheme": "bidv://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#006B3F"
+ },
+ {
+  "name": "VPBank",
+  "urlScheme": "vpbank://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#00A651"
+ },
+ {
+  "name": "TPBank",
+  "urlScheme": "tpbank://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#7B2D8E"
+ },
+ {
+  "name": "ACB",
+  "urlScheme": "acb://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#0054A6"
+ },
+ {
+  "name": "Ảnh",
+  "urlScheme": "photos-redirect://",
+  "symbol": "photo.fill",
+  "colorHex": "#FF9500"
+ },
+ {
+  "name": "Ghi chú",
+  "urlScheme": "mobilenotes://",
+  "symbol": "note.text",
+  "colorHex": "#FFCC00"
+ },
+ {
+  "name": "Lịch",
+  "urlScheme": "calshow://",
+  "symbol": "calendar",
+  "colorHex": "#FF3B30"
+ },
+ {
+  "name": "Bản đồ",
+  "urlScheme": "maps://",
+  "symbol": "mappin.and.ellipse",
+  "colorHex": "#30D158"
+ },
+ {
+  "name": "App Store",
+  "urlScheme": "itms-apps://",
+  "symbol": "bag.circle.fill",
+  "colorHex": "#0A84FF"
+ },
+ {
+  "name": "Điện thoại",
+  "urlScheme": "tel://",
+  "symbol": "phone.fill",
+  "colorHex": "#34C759"
+ },
+ {
+  "name": "Tin nhắn",
+  "urlScheme": "sms://",
+  "symbol": "message.fill",
+  "colorHex": "#34C759"
+ },
+ {
+  "name": "Mail",
+  "urlScheme": "mailto:",
+  "symbol": "envelope.fill",
+  "colorHex": "#0A84FF"
+ },
+ {
+  "name": "FaceTime",
+  "urlScheme": "facetime://",
+  "symbol": "video.fill",
+  "colorHex": "#34C759"
+ },
+ {
+  "name": "Podcasts",
+  "urlScheme": "podcasts://",
+  "symbol": "mic.fill",
+  "colorHex": "#872EC4"
+ },
+ {
+  "name": "Sách",
+  "urlScheme": "ibooks://",
+  "symbol": "book.fill",
+  "colorHex": "#FF9500"
+ },
+ {
+  "name": "Nhắc việc",
+  "urlScheme": "x-apple-reminder://",
+  "symbol": "checklist",
+  "colorHex": "#FF9500"
+ },
+ {
+  "name": "Sức khỏe",
+  "urlScheme": "x-apple-health://",
+  "symbol": "heart.fill",
+  "colorHex": "#FF2D55"
+ },
+ {
+  "name": "Ví",
+  "urlScheme": "shoebox://",
+  "symbol": "wallet.pass.fill",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Phím tắt",
+  "urlScheme": "shortcuts://",
+  "symbol": "square.stack.3d.up.fill",
+  "colorHex": "#5B5BD6"
+ },
+ {
+  "name": "Tìm",
+  "urlScheme": "findmy://",
+  "symbol": "location.fill",
+  "colorHex": "#30D158"
+ },
+ {
+  "name": "Đồng hồ",
+  "urlScheme": "clock-alarm://",
+  "symbol": "alarm.fill",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Thời tiết",
+  "urlScheme": "weather://",
+  "symbol": "cloud.sun.fill",
+  "colorHex": "#0A84FF"
+ },
+ {
+  "name": "Máy tính",
+  "urlScheme": "calc://",
+  "symbol": "plus.forwardslash.minus",
+  "colorHex": "#FF9500"
+ },
+ {
+  "name": "Tệp",
+  "urlScheme": "shareddocuments://",
+  "symbol": "folder.fill",
+  "colorHex": "#0A84FF"
+ },
+ {
+  "name": "Agribank",
+  "urlScheme": "agribank://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#8B1E3F"
+ },
+ {
+  "name": "Sacombank",
+  "urlScheme": "sacombank://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#0054A6"
+ },
+ {
+  "name": "HDBank",
+  "urlScheme": "hdbank://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#E31837"
+ },
+ {
+  "name": "SHB",
+  "urlScheme": "shb://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#F26522"
+ },
+ {
+  "name": "OCB",
+  "urlScheme": "ocb://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#009444"
+ },
+ {
+  "name": "MSB",
+  "urlScheme": "msb://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#E31E24"
+ },
+ {
+  "name": "VIB",
+  "urlScheme": "vib://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#F7941E"
+ },
+ {
+  "name": "Eximbank",
+  "urlScheme": "eximbank://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#0054A6"
+ },
+ {
+  "name": "SeABank",
+  "urlScheme": "seabank://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#E30613"
+ },
+ {
+  "name": "LPBank",
+  "urlScheme": "lpbank://",
+  "symbol": "building.columns.fill",
+  "colorHex": "#F26522"
+ },
+ {
+  "name": "VNPay",
+  "urlScheme": "vnpay://",
+  "symbol": "wallet.pass.fill",
+  "colorHex": "#005BAA"
+ },
+ {
+  "name": "AirPay",
+  "urlScheme": "airpay://",
+  "symbol": "wallet.pass.fill",
+  "colorHex": "#EE4D2D"
+ },
+ {
+  "name": "VNPT Money",
+  "urlScheme": "vnptmoney://",
+  "symbol": "wallet.pass.fill",
+  "colorHex": "#0066B3"
+ },
+ {
+  "name": "Bảo Việt",
+  "urlScheme": "baoviet://",
+  "symbol": "shield.fill",
+  "colorHex": "#0054A6"
+ },
+ {
+  "name": "Manulife",
+  "urlScheme": "manulife://",
+  "symbol": "shield.fill",
+  "colorHex": "#00A758"
+ },
+ {
+  "name": "AIA",
+  "urlScheme": "aia://",
+  "symbol": "shield.fill",
+  "colorHex": "#D31145"
+ },
+ {
+  "name": "Sendo",
+  "urlScheme": "sendo://",
+  "symbol": "cart.fill",
+  "colorHex": "#E5101D"
+ },
+ {
+  "name": "Chợ Tốt",
+  "urlScheme": "chotot://",
+  "symbol": "tag.fill",
+  "colorHex": "#FFBA00"
+ },
+ {
+  "name": "Thế Giới Di Động",
+  "urlScheme": "thegioididong://",
+  "symbol": "iphone",
+  "colorHex": "#FFD400"
+ },
+ {
+  "name": "Điện Máy Xanh",
+  "urlScheme": "dienmayxanh://",
+  "symbol": "tv.fill",
+  "colorHex": "#008848"
+ },
+ {
+  "name": "CellphoneS",
+  "urlScheme": "cellphones://",
+  "symbol": "iphone",
+  "colorHex": "#D70018"
+ },
+ {
+  "name": "Phong Vũ",
+  "urlScheme": "phongvu://",
+  "symbol": "desktopcomputer",
+  "colorHex": "#1435C3"
+ },
+ {
+  "name": "FPT Shop",
+  "urlScheme": "fptshop://",
+  "symbol": "iphone",
+  "colorHex": "#F26522"
+ },
+ {
+  "name": "Hasaki",
+  "urlScheme": "hasaki://",
+  "symbol": "sparkles",
+  "colorHex": "#E4002B"
+ },
+ {
+  "name": "Pharmacity",
+  "urlScheme": "pharmacity://",
+  "symbol": "cross.case.fill",
+  "colorHex": "#009444"
+ },
+ {
+  "name": "Long Châu",
+  "urlScheme": "longchau://",
+  "symbol": "cross.case.fill",
+  "colorHex": "#0054A6"
+ },
+ {
+  "name": "PNJ",
+  "urlScheme": "pnj://",
+  "symbol": "diamond.fill",
+  "colorHex": "#003DA5"
+ },
+ {
+  "name": "Coolmate",
+  "urlScheme": "coolmate://",
+  "symbol": "tshirt.fill",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "TopCV",
+  "urlScheme": "topcv://",
+  "symbol": "briefcase.fill",
+  "colorHex": "#00B14F"
+ },
+ {
+  "name": "VietnamWorks",
+  "urlScheme": "vietnamworks://",
+  "symbol": "briefcase.fill",
+  "colorHex": "#F7941E"
+ },
+ {
+  "name": "Batdongsan",
+  "urlScheme": "batdongsan://",
+  "symbol": "house.fill",
+  "colorHex": "#E03C31"
+ },
+ {
+  "name": "YouMed",
+  "urlScheme": "youmed://",
+  "symbol": "stethoscope",
+  "colorHex": "#00A99D"
+ },
+ {
+  "name": "Hello Bacsi",
+  "urlScheme": "hellobacsi://",
+  "symbol": "stethoscope",
+  "colorHex": "#E4002B"
+ },
+ {
+  "name": "WeTV",
+  "urlScheme": "wetv://",
+  "symbol": "play.tv.fill",
+  "colorHex": "#FF6A00"
+ },
+ {
+  "name": "iQIYI",
+  "urlScheme": "iqiyi://",
+  "symbol": "play.tv.fill",
+  "colorHex": "#00BE06",
+  "bundleID": "com.iqiyi.iphone"
+ },
+ {
+  "name": "Bilibili",
+  "urlScheme": "bilibili://",
+  "symbol": "play.tv.fill",
+  "colorHex": "#FB7299",
+  "bundleID": "tv.danmaku.bilianime"
+ },
+ {
+  "name": "K+",
+  "urlScheme": "kplus://",
+  "symbol": "play.tv.fill",
+  "colorHex": "#E4002B"
+ },
+ {
+  "name": "Galaxy Play",
+  "urlScheme": "galaxyplay://",
+  "symbol": "play.tv.fill",
+  "colorHex": "#5B2D90"
+ },
+ {
+  "name": "POPS",
+  "urlScheme": "pops://",
+  "symbol": "play.tv.fill",
+  "colorHex": "#FF6A00"
+ },
+ {
+  "name": "Dailymotion",
+  "urlScheme": "dailymotion://",
+  "symbol": "play.rectangle.fill",
+  "colorHex": "#0A0A0A",
+  "bundleID": "com.dailymotion.dailymotion"
+ },
+ {
+  "name": "Vimeo",
+  "urlScheme": "vimeo://",
+  "symbol": "play.rectangle.fill",
+  "colorHex": "#1AB7EA",
+  "bundleID": "com.vimeo"
+ },
+ {
+  "name": "Wattpad",
+  "urlScheme": "wattpad://",
+  "symbol": "book.fill",
+  "colorHex": "#FF6122",
+  "bundleID": "com.fivemobile.wattpad"
+ },
+ {
+  "name": "WEBTOON",
+  "urlScheme": "webtoon://",
+  "symbol": "book.fill",
+  "colorHex": "#00DC64",
+  "bundleID": "com.naver.linewebtoon"
+ },
+ {
+  "name": "Kindle",
+  "urlScheme": "kindle://",
+  "symbol": "book.fill",
+  "colorHex": "#232F3E",
+  "bundleID": "com.amazon.Lassen"
+ },
+ {
+  "name": "Audible",
+  "urlScheme": "audible://",
+  "symbol": "headphones",
+  "colorHex": "#F8991C",
+  "bundleID": "com.audible.iphone"
+ },
+ {
+  "name": "ELSA Speak",
+  "urlScheme": "elsa://",
+  "symbol": "mic.fill",
+  "colorHex": "#6C5CE7"
+ },
+ {
+  "name": "Cake",
+  "urlScheme": "cake://",
+  "symbol": "graduationcap.fill",
+  "colorHex": "#FF6B9D"
+ },
+ {
+  "name": "Memrise",
+  "urlScheme": "memrise://",
+  "symbol": "graduationcap.fill",
+  "colorHex": "#FFC800",
+  "bundleID": "com.memrise.ios.memrisecompanion"
+ },
+ {
+  "name": "Photomath",
+  "urlScheme": "photomath://",
+  "symbol": "function",
+  "colorHex": "#E31837",
+  "bundleID": "com.microblink.PhotoMath"
+ },
+ {
+  "name": "WolframAlpha",
+  "urlScheme": "wolframalpha://",
+  "symbol": "function",
+  "colorHex": "#DD1100",
+  "bundleID": "com.wolframalpha.wolframalpha"
+ },
+ {
+  "name": "GeoGebra",
+  "urlScheme": "geogebra://",
+  "symbol": "function",
+  "colorHex": "#6666FF"
+ },
+ {
+  "name": "Desmos",
+  "urlScheme": "desmos://",
+  "symbol": "function",
+  "colorHex": "#177245",
+  "bundleID": "com.desmos.Desmos"
+ },
+ {
+  "name": "Brilliant",
+  "urlScheme": "brilliant://",
+  "symbol": "lightbulb.fill",
+  "colorHex": "#000000",
+  "bundleID": "org.brilliant.Brilliant"
+ },
+ {
+  "name": "Replit",
+  "urlScheme": "replit://",
+  "symbol": "chevron.left.forwardslash.chevron.right",
+  "colorHex": "#F26207",
+  "bundleID": "com.replit.app"
+ },
+ {
+  "name": "Obsidian",
+  "urlScheme": "obsidian://",
+  "symbol": "note.text",
+  "colorHex": "#7C3AED",
+  "bundleID": "md.obsidian"
+ },
+ {
+  "name": "Bear",
+  "urlScheme": "bear://",
+  "symbol": "note.text",
+  "colorHex": "#DD4C4F",
+  "bundleID": "net.shinyfrog.bear"
+ },
+ {
+  "name": "Day One",
+  "urlScheme": "dayone://",
+  "symbol": "book.closed.fill",
+  "colorHex": "#3B8EA5",
+  "bundleID": "com.bloombuilt.dayone-iphone"
+ },
+ {
+  "name": "ClickUp",
+  "urlScheme": "clickup://",
+  "symbol": "checkmark.circle.fill",
+  "colorHex": "#7B68EE",
+  "bundleID": "com.clickup.ClickUp"
+ },
+ {
+  "name": "Airtable",
+  "urlScheme": "airtable://",
+  "symbol": "tablecells.fill",
+  "colorHex": "#FC636B",
+  "bundleID": "com.formagrid.airtable"
+ },
+ {
+  "name": "Lark",
+  "urlScheme": "lark://",
+  "symbol": "message.fill",
+  "colorHex": "#3370FF",
+  "bundleID": "com.larksuite.lark"
+ },
+ {
+  "name": "IMO",
+  "urlScheme": "imo://",
+  "symbol": "video.fill",
+  "colorHex": "#1B9AF0",
+  "bundleID": "com.imo.imoim"
+ },
+ {
+  "name": "Bigo Live",
+  "urlScheme": "bigo://",
+  "symbol": "video.fill",
+  "colorHex": "#FF2E63",
+  "bundleID": "sg.bigo.iphone"
+ },
+ {
+  "name": "Likee",
+  "urlScheme": "likee://",
+  "symbol": "music.note",
+  "colorHex": "#FF2E63"
+ },
+ {
+  "name": "FaceApp",
+  "urlScheme": "faceapp://",
+  "symbol": "face.smiling",
+  "colorHex": "#000000",
+  "bundleID": "io.faceapp.ios"
+ },
+ {
+  "name": "Remini",
+  "urlScheme": "remini://",
+  "symbol": "wand.and.stars",
+  "colorHex": "#FF6B35",
+  "bundleID": "com.bigwinepot.nwdn.international"
+ },
+ {
+  "name": "InShot",
+  "urlScheme": "inshot://",
+  "symbol": "scissors",
+  "colorHex": "#FF2E63",
+  "bundleID": "com.camerasideas.InstaShot"
+ },
+ {
+  "name": "KineMaster",
+  "urlScheme": "kinemaster://",
+  "symbol": "scissors",
+  "colorHex": "#FF2E63",
+  "bundleID": "com.nexstreaming.kinemasterfree"
+ },
+ {
+  "name": "Alight Motion",
+  "urlScheme": "alightmotion://",
+  "symbol": "scissors",
+  "colorHex": "#00C2A8",
+  "bundleID": "com.alightcreative.motion"
+ },
+ {
+  "name": "PhotoRoom",
+  "urlScheme": "photoroom://",
+  "symbol": "camera.fill",
+  "colorHex": "#000000",
+  "bundleID": "com.photoroom.app"
+ },
+ {
+  "name": "Liên Quân Mobile",
+  "urlScheme": "lienquan://",
+  "symbol": "gamecontroller.fill",
+  "colorHex": "#C89B3C"
+ },
+ {
+  "name": "Tốc Chiến",
+  "urlScheme": "wildrift://",
+  "symbol": "gamecontroller.fill",
+  "colorHex": "#0A1428"
+ },
+ {
+  "name": "COD Mobile",
+  "urlScheme": "codmobile://",
+  "symbol": "gamecontroller.fill",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Brawl Stars",
+  "urlScheme": "brawlstars://",
+  "symbol": "gamecontroller.fill",
+  "colorHex": "#FFC800",
+  "bundleID": "com.supercell.reef"
+ },
+ {
+  "name": "Clash Royale",
+  "urlScheme": "clashroyale://",
+  "symbol": "gamecontroller.fill",
+  "colorHex": "#4A90D9",
+  "bundleID": "com.supercell.scroll"
+ },
+ {
+  "name": "Subway Surfers",
+  "urlScheme": "subwaysurfers://",
+  "symbol": "gamecontroller.fill",
+  "colorHex": "#FF6A00",
+  "bundleID": "com.kiloo.subwaysurfers"
+ },
+ {
+  "name": "Asphalt Legends",
+  "urlScheme": "asphalt://",
+  "symbol": "car.fill",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "EA FC Mobile",
+  "urlScheme": "eafcmobile://",
+  "symbol": "sportscourt.fill",
+  "colorHex": "#00A651"
+ },
+ {
+  "name": "eFootball",
+  "urlScheme": "efootball://",
+  "symbol": "sportscourt.fill",
+  "colorHex": "#003DA5"
+ },
+ {
+  "name": "8 Ball Pool",
+  "urlScheme": "eightballpool://",
+  "symbol": "circle.fill",
+  "colorHex": "#000000",
+  "bundleID": "com.miniclip.8ballpoolmult"
+ },
+ {
+  "name": "Ludo King",
+  "urlScheme": "ludoking://",
+  "symbol": "dice.fill",
+  "colorHex": "#E31837"
+ },
+ {
+  "name": "Coin Master",
+  "urlScheme": "coinmaster://",
+  "symbol": "dollarsign.circle.fill",
+  "colorHex": "#FFC800",
+  "bundleID": "com.moonactive.coinmaster"
+ },
+ {
+  "name": "Royal Match",
+  "urlScheme": "royalmatch://",
+  "symbol": "crown.fill",
+  "colorHex": "#7B2D8E",
+  "bundleID": "com.dreamgames.royalmatch"
+ },
+ {
+  "name": "Monopoly GO",
+  "urlScheme": "monopolygo://",
+  "symbol": "dice.fill",
+  "colorHex": "#E31837",
+  "bundleID": "com.scopely.monopolygo"
+ },
+ {
+  "name": "Honkai Star Rail",
+  "urlScheme": "hsr://",
+  "symbol": "sparkles",
+  "colorHex": "#3B4A6B"
+ },
+ {
+  "name": "Zenless Zone Zero",
+  "urlScheme": "zzz://",
+  "symbol": "sparkles",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Wuthering Waves",
+  "urlScheme": "wutheringwaves://",
+  "symbol": "sparkles",
+  "colorHex": "#1B2A4A"
+ },
+ {
+  "name": "Arknights",
+  "urlScheme": "arknights://",
+  "symbol": "shield.fill",
+  "colorHex": "#000000"
+ },
+ {
+  "name": "Blue Archive",
+  "urlScheme": "bluearchive://",
+  "symbol": "sparkles",
+  "colorHex": "#4A90D9"
+ },
+ {
+  "name": "AFK Arena",
+  "urlScheme": "afkarena://",
+  "symbol": "shield.fill",
+  "colorHex": "#8B5E3C",
+  "bundleID": "com.lilithgame.rok.ios"
+ },
+ {
+  "name": "Rise of Kingdoms",
+  "urlScheme": "rok://",
+  "symbol": "crown.fill",
+  "colorHex": "#8B5E3C",
+  "bundleID": "com.lilithgame.rok.ios"
+ },
+ {
+  "name": "Whiteout Survival",
+  "urlScheme": "whiteoutsurvival://",
+  "symbol": "snowflake",
+  "colorHex": "#7FB3D5"
+ },
+ {
+  "name": "Terraria",
+  "urlScheme": "terraria://",
+  "symbol": "cube.fill",
+  "colorHex": "#5B8731",
+  "bundleID": "com.505games.Terraria"
+ },
+ {
+  "name": "Stardew Valley",
+  "urlScheme": "stardewvalley://",
+  "symbol": "leaf.fill",
+  "colorHex": "#7FB069",
+  "bundleID": "com.chucklefish.stardewvalley"
+ },
+ {
+  "name": "eToro",
+  "urlScheme": "etoro://",
+  "symbol": "chart.line.uptrend.xyaxis",
+  "colorHex": "#00C853",
+  "bundleID": "com.etoro.iphone"
+ },
+ {
+  "name": "TradingView",
+  "urlScheme": "tradingview://",
+  "symbol": "chart.line.uptrend.xyaxis",
+  "colorHex": "#2962FF",
+  "bundleID": "com.tradingview.TradingViewApp"
+ },
+ {
+  "name": "Bybit",
+  "urlScheme": "bybit://",
+  "symbol": "bitcoinsign.circle.fill",
+  "colorHex": "#F7A600"
+ },
+ {
+  "name": "OKX",
+  "urlScheme": "okx://",
+  "symbol": "bitcoinsign.circle.fill",
+  "colorHex": "#000000",
+  "bundleID": "com.okex.OKExAppStore"
+ },
+ {
+  "name": "KuCoin",
+  "urlScheme": "kucoin://",
+  "symbol": "bitcoinsign.circle.fill",
+  "colorHex": "#24AE8F"
+ },
+ {
+  "name": "Kraken",
+  "urlScheme": "kraken://",
+  "symbol": "bitcoinsign.circle.fill",
+  "colorHex": "#5741D9",
+  "bundleID": "com.kraken.invest.app"
+ },
+ {
+  "name": "Crypto.com",
+  "urlScheme": "cryptocom://",
+  "symbol": "bitcoinsign.circle.fill",
+  "colorHex": "#002D74",
+  "bundleID": "co.mona.Monaco"
+ },
+ {
+  "name": "MetaMask",
+  "urlScheme": "metamask://",
+  "symbol": "key.fill",
+  "colorHex": "#F6851B",
+  "bundleID": "io.metamask.MetaMask"
+ },
+ {
+  "name": "Trust Wallet",
+  "urlScheme": "trust://",
+  "symbol": "wallet.pass.fill",
+  "colorHex": "#3375BB",
+  "bundleID": "com.sixdays.trust"
+ },
+ {
+  "name": "Phantom",
+  "urlScheme": "phantom://",
+  "symbol": "wallet.pass.fill",
+  "colorHex": "#AB9FF2",
+  "bundleID": "app.phantom"
+ },
+ {
+  "name": "N26",
+  "urlScheme": "n26://",
+  "symbol": "creditcard.fill",
+  "colorHex": "#36A18B",
+  "bundleID": "de.number26.ios"
+ },
+ {
+  "name": "Monzo",
+  "urlScheme": "monzo://",
+  "symbol": "creditcard.fill",
+  "colorHex": "#FF4F40",
+  "bundleID": "com.monzo.ios"
+ },
+ {
+  "name": "Chime",
+  "urlScheme": "chime://",
+  "symbol": "creditcard.fill",
+  "colorHex": "#1EC677",
+  "bundleID": "com.chime.iphone"
+ },
+ {
+  "name": "Wish",
+  "urlScheme": "wish://",
+  "symbol": "cart.fill",
+  "colorHex": "#2FB7EC",
+  "bundleID": "com.contextlogic.Wish"
+ },
+ {
+  "name": "iHerb",
+  "urlScheme": "iherb://",
+  "symbol": "leaf.fill",
+  "colorHex": "#458500",
+  "bundleID": "com.iherb.iHerb"
+ },
+ {
+  "name": "Sephora",
+  "urlScheme": "sephora://",
+  "symbol": "sparkles",
+  "colorHex": "#000000",
+  "bundleID": "com.sephora.iosapp"
+ },
+ {
+  "name": "Zara",
+  "urlScheme": "zara://",
+  "symbol": "tshirt.fill",
+  "colorHex": "#000000",
+  "bundleID": "com.inditex.zara.ios"
+ },
+ {
+  "name": "H&M",
+  "urlScheme": "hm://",
+  "symbol": "tshirt.fill",
+  "colorHex": "#E50010",
+  "bundleID": "com.hm.ios"
+ },
+ {
+  "name": "Uniqlo",
+  "urlScheme": "uniqlo://",
+  "symbol": "tshirt.fill",
+  "colorHex": "#E60012"
+ },
+ {
+  "name": "Nike",
+  "urlScheme": "nike://",
+  "symbol": "figure.run",
+  "colorHex": "#000000",
+  "bundleID": "com.nike.omega"
+ },
+ {
+  "name": "adidas",
+  "urlScheme": "adidas://",
+  "symbol": "figure.run",
+  "colorHex": "#000000",
+  "bundleID": "com.adidas.app"
+ },
+ {
+  "name": "Carousell",
+  "urlScheme": "carousell://",
+  "symbol": "tag.fill",
+  "colorHex": "#E4002B",
+  "bundleID": "com.thecarousell.Carousell"
+ },
+ {
+  "name": "Skyscanner",
+  "urlScheme": "skyscanner://",
+  "symbol": "airplane",
+  "colorHex": "#0770E3",
+  "bundleID": "com.skyscanner.iphone"
+ },
+ {
+  "name": "Hopper",
+  "urlScheme": "hopper://",
+  "symbol": "airplane",
+  "colorHex": "#FF6B9D",
+  "bundleID": "com.hopper.iphone"
+ },
+ {
+  "name": "Hotels.com",
+  "urlScheme": "hotels://",
+  "symbol": "bed.double.fill",
+  "colorHex": "#D32F2F",
+  "bundleID": "com.hcom.hcom"
+ },
+ {
+  "name": "Bolt",
+  "urlScheme": "bolt://",
+  "symbol": "car.fill",
+  "colorHex": "#34D186",
+  "bundleID": "ee.mtakso.client"
+ },
+ {
+  "name": "DiDi",
+  "urlScheme": "didi://",
+  "symbol": "car.fill",
+  "colorHex": "#FF7D41"
+ },
+ {
+  "name": "foodpanda",
+  "urlScheme": "foodpanda://",
+  "symbol": "takeoutbag.and.cup.and.straw.fill",
+  "colorHex": "#D70F64",
+  "bundleID": "com.foodpanda.iphone"
+ },
+ {
+  "name": "Deliveroo",
+  "urlScheme": "deliveroo://",
+  "symbol": "takeoutbag.and.cup.and.straw.fill",
+  "colorHex": "#00CCBC",
+  "bundleID": "com.roocustomer.Deliveroo"
+ },
+ {
+  "name": "Instacart",
+  "urlScheme": "instacart://",
+  "symbol": "cart.fill",
+  "colorHex": "#43B02A",
+  "bundleID": "com.instacart.Instacart"
+ },
+ {
+  "name": "Flo",
+  "urlScheme": "flo://",
+  "symbol": "heart.fill",
+  "colorHex": "#FF6B9D",
+  "bundleID": "com.flo.health"
+ },
+ {
+  "name": "Fitbit",
+  "urlScheme": "fitbit://",
+  "symbol": "figure.walk",
+  "colorHex": "#00B0B9",
+  "bundleID": "com.fitbit.FitbitMobile"
+ },
+ {
+  "name": "Garmin Connect",
+  "urlScheme": "garminconnect://",
+  "symbol": "figure.run",
+  "colorHex": "#007CC3",
+  "bundleID": "com.garmin.connect.mobile"
+ },
+ {
+  "name": "Mi Fitness",
+  "urlScheme": "mifitness://",
+  "symbol": "figure.walk",
+  "colorHex": "#FF6900"
+ },
+ {
+  "name": "Sleep Cycle",
+  "urlScheme": "sleepcycle://",
+  "symbol": "moon.zzz.fill",
+  "colorHex": "#1B2A4A",
+  "bundleID": "com.northcube.sleepcycle"
+ },
+ {
+  "name": "Insight Timer",
+  "urlScheme": "insighttimer://",
+  "symbol": "leaf.fill",
+  "colorHex": "#000000",
+  "bundleID": "com.spotlightsix.zentimerlite2"
+ },
+ {
+  "name": "Lose It!",
+  "urlScheme": "loseit://",
+  "symbol": "fork.knife",
+  "colorHex": "#FF6A00",
+  "bundleID": "com.fitnow.loseit"
+ },
+ {
+  "name": "Yazio",
+  "urlScheme": "yazio://",
+  "symbol": "fork.knife",
+  "colorHex": "#00A651",
+  "bundleID": "com.yazio.ios"
+ }
+]

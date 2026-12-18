@@ -1,0 +1,133 @@
+name: EldFolder
+options:
+  bundleIdPrefix: site.eldrie
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "2.0"
+    CURRENT_PROJECT_VERSION: "2"
+    CODE_SIGN_STYLE: Automatic
+
+targets:
+  EldFolder:
+    type: application
+    platform: iOS
+    sources:
+      - EldFolder
+      - Shared
+    dependencies:
+      - target: EldFolderWidget
+        embed: true
+    info:
+      path: EldFolder/Info.plist
+      properties:
+        CFBundleDisplayName: EldFolder
+        CFBundleLocalizations: [en, vi]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # Scheme riêng để widget mở app chính (trạng thái trống)
+        CFBundleURLTypes:
+          - CFBundleURLName: site.eldrie.eldfolder
+            CFBundleURLSchemes: [eldfolder]
+        # iOS giới hạn TỐI ĐA 50 scheme cho canOpenURL.
+        # Đây là 50 app đầu Catalog.json (xếp theo độ phổ biến);
+        # app ngoài danh sách này hiện trạng thái "Không rõ" khi quét.
+        LSApplicationQueriesSchemes:
+          - fb
+          - fb-messenger
+          - instagram
+          - snssdk1233
+          - youtube
+          - zalo
+          - tg
+          - whatsapp
+          - shopee
+          - spotify
+          - googlegmail
+          - comgooglemaps
+          - googlechrome
+          - chatgpt
+          - barcelona
+          - twitter
+          - snapchat
+          - discord
+          - nflx
+          - capcut
+          - grab
+          - momo
+          - lazada
+          - googledrive
+          - googlephotos
+          - ms-outlook
+          - msteams
+          - zoomus
+          - notion
+          - canva
+          - pinterest
+          - reddit
+          - linkedin
+          - twitch
+          - amazon
+          - paypal
+          - airbnb
+          - booking
+          - uber
+          - duolingo
+          - github
+          - claude
+          - googlegemini
+          - viber
+          - sgnl
+          - line
+          - weixin
+          - soundcloud
+          - shazam
+          - roblox
+    entitlements:
+      path: EldFolder/EldFolder.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.site.eldrie.eldfolder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: site.eldrie.eldfolder
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+  EldFolderWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - EldFolderWidget
+      - Shared
+    info:
+      path: EldFolderWidget/Info.plist
+      properties:
+        CFBundleDisplayName: EldFolder
+        CFBundleLocalizations: [en, vi]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: EldFolderWidget/EldFolderWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.site.eldrie.eldfolder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: site.eldrie.eldfolder.widget
+        SKIP_INSTALL: "YES"
+
+schemes:
+  EldFolder:
+    build:
+      targets:
+        EldFolder: all
+    archive:
+      config: Release
