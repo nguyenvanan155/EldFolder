@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # Đóng gói EldFolder.app (đã archive, chưa ký) thành IPA.
-# Ký ad-hoc kèm entitlements để App Group được nhúng vào binary —
-# tool ký lại (Feather/eSign) giữ entitlements mới có cái để giữ,
-# nếu không widget sẽ không đồng bộ được với app chính.
+# IPA chưa ký, không nhúng entitlements.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -11,22 +9,10 @@ rm -rf Payload EldFolder-unsigned.ipa
 mkdir Payload
 ditto "$APP_SRC" Payload/EldFolder.app
 
-# Ký widget trước, app chính sau (thứ tự inside-out)
-codesign --force --sign - \
-  --entitlements EldFolderWidget/EldFolderWidget.entitlements \
-  Payload/EldFolder.app/PlugIns/EldFolderWidget.appex
-codesign --force --sign - \
-  --entitlements EldFolder/EldFolder.entitlements \
-  Payload/EldFolder.app
-
-# Kiểm chứng App Group đã nhúng, thiếu là fail build luôn
-for target in Payload/EldFolder.app Payload/EldFolder.app/PlugIns/EldFolderWidget.appex; do
-  if ! codesign -d --entitlements :- "$target" 2>/dev/null \
-       | grep -q "group.site.eldrie.eldfolder"; then
-    echo "ERROR: App Group entitlement missing in $target" >&2
-    exit 1
-  fi
-done
+# KHÔNG ký ad-hoc nhúng entitlements gốc: chứng chỉ sideload có
+# profile ghi cứng bundle ID/App Group riêng, giữ entitlements gốc
+# sẽ bị iOS từ chối cài. Để tool ký tự inject entitlements của
+# profile; app tự nhận App Group được cấp (FolderStore).
 
 ditto -c -k --keepParent Payload EldFolder-unsigned.ipa
 ls -lh EldFolder-unsigned.ipa
