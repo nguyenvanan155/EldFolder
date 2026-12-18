@@ -223,6 +223,15 @@ struct FolderWidgetView: View {
                 Spacer(minLength: 0)
             }
             .frame(width: geo.size.width, height: geo.size.height)
+            .background {
+                if entry.folder.style.backgroundStyle == .transparent
+                    && family != .accessoryRectangular
+                    && family != .accessoryCircular {
+                    // Liquid Glass trong suốt: đồng bộ hình nền phía sau
+                    Color.clear
+                        .glassEffect(.clear, in: RoundedRectangle(cornerRadius: 24))
+                }
+            }
         }
         .containerBackground(for: .widget) {
             let style = entry.folder.style

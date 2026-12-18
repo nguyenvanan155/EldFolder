@@ -92,7 +92,7 @@ struct FolderStyle: Codable, Hashable {
     var cornerStyle: CornerStyle = .rounded
     /// Nền widget trong suốt (chỉ hiện các ô app).
     var transparent: Bool = false
-    var backgroundStyle: FolderBackgroundStyle = .gradient
+    var backgroundStyle: FolderBackgroundStyle = .transparent
     /// Tỉ lệ cỡ icon trong ô widget (0.7 - 1.0).
     var iconScale: Double = 1.0
     /// Hiện tên app dưới icon trong widget.
