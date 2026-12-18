@@ -64,7 +64,7 @@ enum IconStore {
         guard let dir = directory(for: name) else { return nil }
         do {
             try data.write(to: dir.appendingPathComponent(name),
-                           options: [.atomic, .completeUntilFirstUserAuthentication])
+                           options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             imageCache.removeObject(forKey: name as NSString)
             return name
         } catch {
