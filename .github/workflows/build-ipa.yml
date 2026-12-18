@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: build-ipa
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: macos-15
@@ -34,14 +38,12 @@ jobs:
             -archivePath build/EldFolder.xcarchive \
             archive \
             CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO
+            CODE_SIGNING_REQUIRED=NO \
+          CURRENT_PROJECT_VERSION=${{ github.run_number }}
 
       - name: Package unsigned IPA
         run: |
-          mkdir -p Payload
-          cp -R build/EldFolder.xcarchive/Products/Applications/EldFolder.app Payload/
-          zip -r EldFolder-unsigned.ipa Payload
-          ls -lh EldFolder-unsigned.ipa
+          bash scripts/package-ipa.sh
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
