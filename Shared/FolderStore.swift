@@ -7,7 +7,41 @@ import WidgetKit
 /// Mất App Group thì widget chỉ hiện thư mục mẫu — app chính sẽ
 /// hiện cảnh báo khi phát hiện container không khả dụng.
 enum FolderStore {
-    static let appGroupID = "group.site.eldrie.eldfolder"
+    /// App Group mặc định. Khi ký bằng chứng chỉ có profile chỉ cho
+    /// phép nhóm khác, app tự đọc nhóm được cấp từ
+    /// embedded.mobileprovision để khớp với entitlements đã ký.
+    static let appGroupID: String = {
+        let fallback = "group.site.eldrie.eldfolder"
+        if FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: fallback) != nil {
+            return fallback
+        }
+        for candidate in provisionedAppGroups() {
+            if FileManager.default.containerURL(
+                forSecurityApplicationGroupIdentifier: candidate) != nil {
+                return candidate
+            }
+        }
+        return fallback
+    }()
+
+    private static func provisionedAppGroups() -> [String] {
+        guard let url = Bundle.main.url(forResource: "embedded",
+                                        withExtension: "mobileprovision"),
+              let data = try? Data(contentsOf: url),
+              let text = String(data: data, encoding: .isoLatin1) else { return [] }
+        let pattern = #"group\.[A-Za-z0-9][A-Za-z0-9.-]*"#
+        guard let regex = try? NSRegularExpression(pattern: pattern) else { return [] }
+        let range = NSRange(text.startIndex..., in: text)
+        var seen: [String] = []
+        for match in regex.matches(in: text, range: range) {
+            if let r = Range(match.range, in: text) {
+                let group = String(text[r])
+                if !seen.contains(group) { seen.append(group) }
+            }
+        }
+        return seen
+    }
     private static let foldersKeyV2 = "folders.v2"
     private static let foldersKeyV1 = "folders.v1"
     private static let settingsKey = "settings.v1"
