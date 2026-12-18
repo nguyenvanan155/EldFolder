@@ -149,6 +149,7 @@ struct ContentView: View {
                     FolderStore.save(newValue)
                 }
             }
+            .task { await prefetchMissingIcons() }
             .onChange(of: scenePhase) { _, phase in
                 if phase == .background {
                     saveTask?.cancel()
@@ -156,6 +157,23 @@ struct ContentView: View {
                 }
             }
         }
+    }
+
+    /// Tải icon thật cho app chưa có icon (kể cả thư mục mẫu) để
+    /// widget hiện icon thật thay vì ô màu.
+    private func prefetchMissingIcons() async {
+        var changed = false
+        for fi in folders.indices {
+            for ai in folders[fi].apps.indices
+            where folders[fi].apps[ai].iconFileName == nil
+                && !folders[fi].apps[ai].isSpacer {
+                if let fileName = await IconStore.fetchIcon(for: folders[fi].apps[ai]) {
+                    folders[fi].apps[ai].iconFileName = fileName
+                    changed = true
+                }
+            }
+        }
+        if changed { FolderStore.save(folders) }
     }
 
     private func requestDelete(_ folder: Folder) {
