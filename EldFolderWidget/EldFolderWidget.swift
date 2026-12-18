@@ -108,7 +108,7 @@ struct Provider: AppIntentTimelineProvider {
 struct FolderWidgetView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.accessibilityContrast) private var contrast
+    @Environment(\.colorSchemeContrast) private var contrast
     let entry: FolderEntry
 
     var body: some View {
