@@ -189,19 +189,34 @@ struct FolderWidgetView: View {
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .containerBackground(for: .widget) {
-            if entry.folder.style.backgroundStyle == .transparent
-                || entry.folder.style.transparent
-                || family == .accessoryRectangular || family == .accessoryCircular {
+            let style = entry.folder.style
+            if family == .accessoryRectangular || family == .accessoryCircular {
                 Color.clear
-            } else if entry.folder.style.backgroundStyle == .solid {
-                entry.folder.style.color1
+            } else if style.backgroundStyle == .transparent || style.transparent {
+                if style.frostedTransparent {
+                    Color.white.opacity(0.18 * style.opacity)
+                } else {
+                    Color.clear
+                }
             } else {
                 ZStack {
-                    entry.folder.style.gradient
-                    // Chế độ tối: phủ đen nhẹ; sáng: phủ trắng nhẹ
-                    (colorScheme == .dark ? Color.black : Color.white)
-                        .opacity(contrast == .increased ? 0 : 0.08)
+                    if style.backgroundStyle == .solid {
+                        style.color1
+                    } else {
+                        style.gradient
+                    }
+                    if style.brightness != 0 {
+                        (style.brightness > 0 ? Color.white : Color.black)
+                            .opacity(abs(style.brightness))
+                    }
+                    if colorScheme == .dark && style.darkenInDarkMode {
+                        Color.black.opacity(0.55)
+                    } else {
+                        (colorScheme == .dark ? Color.black : Color.white)
+                            .opacity(contrast == .increased ? 0 : 0.08)
+                    }
                 }
+                .opacity(style.opacity)
             }
         }
     }

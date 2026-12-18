@@ -97,6 +97,14 @@ struct FolderStyle: Codable, Hashable {
     var iconScale: Double = 1.0
     /// Hiện tên app dưới icon trong widget.
     var showNames: Bool = false
+    /// Độ sáng nền (-0.5...0.5), độ mờ đục (0...1).
+    var brightness: Double = 0
+    var opacity: Double = 1.0
+    var darkenInDarkMode: Bool = false
+    /// Trong suốt hoàn toàn hay mờ đục (frosted).
+    var frostedTransparent: Bool = false
+    /// Giao diện biểu tượng: default/light/dark.
+    var iconAppearance: String = "default"
 
     var color1: Color { Color(hex: colorHex1) }
     var color2: Color { Color(hex: colorHex2) }
@@ -110,7 +118,7 @@ struct FolderStyle: Codable, Hashable {
     private enum CodingKeys: String, CodingKey {
         case iconKind, symbolName, emoji, colorHex1, colorHex2
         case customImageFileName, cornerStyle, transparent
-        case backgroundStyle, iconScale, showNames
+        case backgroundStyle, iconScale, showNames, brightness, opacity, darkenInDarkMode, frostedTransparent, iconAppearance
     }
 
     init(from decoder: Decoder) throws {
@@ -127,6 +135,11 @@ struct FolderStyle: Codable, Hashable {
             ?? (transparent ? .transparent : .gradient)
         iconScale = min(max(try c.decodeIfPresent(Double.self, forKey: .iconScale) ?? 1.0, 0.7), 1.0)
         showNames = try c.decodeIfPresent(Bool.self, forKey: .showNames) ?? false
+        brightness = try c.decodeIfPresent(Double.self, forKey: .brightness) ?? 0
+        opacity = try c.decodeIfPresent(Double.self, forKey: .opacity) ?? 1.0
+        darkenInDarkMode = try c.decodeIfPresent(Bool.self, forKey: .darkenInDarkMode) ?? false
+        frostedTransparent = try c.decodeIfPresent(Bool.self, forKey: .frostedTransparent) ?? false
+        iconAppearance = try c.decodeIfPresent(String.self, forKey: .iconAppearance) ?? "default"
     }
 }
 

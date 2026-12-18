@@ -111,6 +111,30 @@ struct FolderStyleEditorView: View {
                     Slider(value: $folder.style.iconScale, in: 0.7...1.0, step: 0.05)
                 }
                 Toggle("style.showNames", isOn: $folder.style.showNames)
+                if folder.style.backgroundStyle == .transparent {
+                    Picker("style.transparentMode", selection: $folder.style.frostedTransparent) {
+                        Text("style.transparentFull").tag(false)
+                        Text("style.transparentFrosted").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                }
+                HStack {
+                    Text("style.brightness")
+                    Slider(value: $folder.style.brightness, in: -0.5...0.5, step: 0.05)
+                }
+                HStack {
+                    Text("style.opacity")
+                    Slider(value: $folder.style.opacity, in: 0.1...1.0, step: 0.05)
+                    Text("\(Int(folder.style.opacity * 100))%")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Toggle("style.darkenDark", isOn: $folder.style.darkenInDarkMode)
+                Picker("style.iconAppearance", selection: $folder.style.iconAppearance) {
+                    Text("style.appearance.default").tag("default")
+                    Text("style.appearance.light").tag("light")
+                    Text("style.appearance.dark").tag("dark")
+                }
+                .pickerStyle(.segmented)
             }
         }
         .navigationTitle("style.title")
