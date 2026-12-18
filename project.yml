@@ -21,8 +21,7 @@ targets:
       - EldFolder
       - Shared
     resources:
-      - path: EldFolder/BundledIcons
-        type: folder
+      - EldFolder/BundledIcons
     dependencies:
       - target: EldFolderWidget
         embed: true
@@ -112,8 +111,7 @@ targets:
       - EldFolderWidget
       - Shared
     resources:
-      - path: EldFolderWidget/BundledIcons
-        type: folder
+      - EldFolderWidget/BundledIcons
     info:
       path: EldFolderWidget/Info.plist
       properties:
