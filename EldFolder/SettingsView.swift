@@ -3,7 +3,9 @@ import UIKit
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
+    @Binding var folders: [Folder]
     @State private var settings = FolderStore.loadSettings()
+    @State private var confirmingClearCache = false
     @State private var scanResult: String?
     @State private var cacheBytes: Int64 = IconStore.cacheSizeBytes()
 
@@ -13,7 +15,8 @@ struct SettingsView: View {
                 Section {
                     Picker("settings.defaultGrid", selection: $settings.defaultGridSize) {
                         ForEach(GridSize.allCases) { size in
-                            Text(size == .auto ? String(localized: "grid.auto") : size.rawValue)
+                            Text(size == .auto ? String(localized: "grid.auto")
+                                 : size.rawValue.replacingOccurrences(of: "x", with: "×"))
                                 .tag(size)
                         }
                     }
@@ -50,8 +53,7 @@ struct SettingsView: View {
                             .foregroundStyle(.secondary)
                     }
                     Button("settings.clearIconCache", role: .destructive) {
-                        IconStore.clearAll()
-                        cacheBytes = 0
+                        confirmingClearCache = true
                     }
                 }
             }
@@ -61,8 +63,28 @@ struct SettingsView: View {
                     Button("common.done") { dismiss() }
                 }
             }
-            .onChange(of: settings) { _, newValue in
-                FolderStore.saveSettings(newValue)
+            .confirmationDialog("settings.clearIconCacheWarning",
+                                isPresented: $confirmingClearCache,
+                                titleVisibility: .visible) {
+                Button("settings.clearIconCache", role: .destructive) {
+                    IconStore.clearAll()
+                    // Gỡ tham chiếu icon cũ để app tải lại khi mở thư mục;
+                    // ảnh thư mục tự chọn được giữ nguyên
+                    for i in folders.indices {
+                        for j in folders[i].apps.indices {
+                            folders[i].apps[j].iconFileName = nil
+                        }
+                    }
+                    cacheBytes = 0
+                }
+                Button("common.cancel", role: .cancel) {}
+            }
+            .onChange(of: settings) { oldValue, newValue in
+                // Chỉ reload widget khi cỡ lưới mặc định đổi;
+                // quét lại/rung không cần reload
+                FolderStore.saveSettings(
+                    newValue,
+                    reloadWidget: oldValue.defaultGridSize != newValue.defaultGridSize)
             }
         }
     }

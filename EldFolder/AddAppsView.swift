@@ -31,17 +31,27 @@ struct InstalledScanView: View {
     let onAdd: ([AppItem]) -> Void
     @State private var search = ""
     @State private var selected: Set<String> = []
-    @State private var refreshID = UUID()
+    @State private var states: [String: InstallState] = [:]
+    @Environment(\.dismiss) private var dismiss
 
-    private var declaredSchemes: Set<String> {
-        Set((Bundle.main.object(forInfoDictionaryKey: "LSApplicationQueriesSchemes")
-             as? [String]) ?? [])
-    }
+    private static let declaredSchemes: Set<String> = Set(
+        (Bundle.main.object(forInfoDictionaryKey: "LSApplicationQueriesSchemes")
+         as? [String]) ?? [])
 
-    private func state(for entry: CatalogEntry) -> InstallState {
-        guard declaredSchemes.contains(entry.schemeName),
-              let url = URL(string: entry.urlScheme) else { return .unknown }
-        return UIApplication.shared.canOpenURL(url) ? .installed : .notInstalled
+    /// Tính trạng thái cài đặt một lần, không gọi canOpenURL
+    /// trong lúc render/sắp xếp.
+    private func computeStates() {
+        var result: [String: InstallState] = [:]
+        for entry in AppCatalog.all {
+            if Self.declaredSchemes.contains(entry.schemeName),
+               let url = URL(string: entry.urlScheme) {
+                result[entry.id] = UIApplication.shared.canOpenURL(url)
+                    ? .installed : .notInstalled
+            } else {
+                result[entry.id] = .unknown
+            }
+        }
+        states = result
     }
 
     private var filtered: [CatalogEntry] {
@@ -49,7 +59,7 @@ struct InstalledScanView: View {
             : AppCatalog.all.filter { $0.name.localizedCaseInsensitiveContains(search) }
         // App đã cài lên đầu
         return base.sorted {
-            (state(for: $0) == .installed ? 0 : 1) < (state(for: $1) == .installed ? 0 : 1)
+            (states[$0.id] == .installed ? 0 : 1) < (states[$1.id] == .installed ? 0 : 1)
         }
     }
 
@@ -64,17 +74,21 @@ struct InstalledScanView: View {
                     Text("addApps.scanHint")
                 }
             }
-            .id(refreshID)
             .searchable(text: $search, prompt: Text("addApps.search"))
             .navigationTitle("addApps.installed")
+            .onAppear { if states.isEmpty { computeStates() } }
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("common.close") { dismiss() }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        refreshID = UUID()
+                        computeStates()
                         Haptics.tap()
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
+                    .accessibilityLabel("settings.rescan")
                 }
                 ToolbarItem(placement: .bottomBar) {
                     Button(String(format: String(localized: "addApps.addSelected"),
@@ -92,7 +106,7 @@ struct InstalledScanView: View {
     }
 
     private func row(_ entry: CatalogEntry) -> some View {
-        let installState = state(for: entry)
+        let installState = states[entry.id] ?? .unknown
         return Button {
             if selected.contains(entry.id) {
                 selected.remove(entry.id)
@@ -158,6 +172,10 @@ struct AppStoreSearchView: View {
     @State private var isLoading = false
     @State private var picked: ITunesResult?
     @State private var schemeText = ""
+    @State private var searchTask: Task<Void, Never>?
+    @State private var searchFailed = false
+    @State private var hasSearched = false
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
@@ -181,10 +199,33 @@ struct AppStoreSearchView: View {
                 }
             }
             .overlay {
-                if isLoading { ProgressView() }
+                if isLoading {
+                    ProgressView()
+                } else if searchFailed {
+                    ContentUnavailableView("addApps.searchError",
+                                           systemImage: "wifi.exclamationmark")
+                } else if hasSearched && results.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("common.close") { dismiss() }
+                }
             }
             .searchable(text: $query, prompt: Text("addApps.storeSearchPlaceholder"))
-            .onSubmit(of: .search) { Task { await search() } }
+            .onSubmit(of: .search) {
+                searchTask?.cancel()
+                searchTask = Task { await search() }
+            }
+            .onChange(of: query) { _, newValue in
+                if newValue.trimmingCharacters(in: .whitespaces).isEmpty {
+                    searchTask?.cancel()
+                    results = []
+                    hasSearched = false
+                    searchFailed = false
+                }
+            }
             .navigationTitle("addApps.appStore")
             .sheet(item: $picked) { result in
                 NavigationStack {
@@ -218,7 +259,7 @@ struct AppStoreSearchView: View {
                         ToolbarItem(placement: .confirmationAction) {
                             Button("common.add") {
                                 let catalog = AppCatalog.entry(bundleID: result.bundleId)
-                                onAdd([AppItem(
+                                let item = AppItem(
                                     name: result.trackName,
                                     urlScheme: schemeText.trimmingCharacters(in: .whitespaces),
                                     bundleID: result.bundleId,
@@ -226,8 +267,13 @@ struct AppStoreSearchView: View {
                                     appStoreURL: result.trackViewUrl,
                                     artworkURL: result.artwork,
                                     symbol: catalog?.symbol ?? "",
-                                    colorHex: catalog?.colorHex ?? "#5B5BD6")])
+                                    colorHex: catalog?.colorHex ?? "#5B5BD6")
+                                // Đóng sheet xác nhận trước, rồi mới đóng cả sheet thêm app
                                 picked = nil
+                                Task {
+                                    try? await Task.sleep(for: .milliseconds(350))
+                                    onAdd([item])
+                                }
                             }
                         }
                     }
@@ -241,6 +287,7 @@ struct AppStoreSearchView: View {
         let term = query.trimmingCharacters(in: .whitespaces)
         guard !term.isEmpty else { return }
         isLoading = true
+        searchFailed = false
         defer { isLoading = false }
 
         var components = URLComponents(string: "https://itunes.apple.com/search")
@@ -251,11 +298,20 @@ struct AppStoreSearchView: View {
                          value: Locale.current.region?.identifier ?? "US"),
             URLQueryItem(name: "limit", value: "30"),
         ]
-        guard let url = components?.url,
-              let (data, _) = try? await URLSession.shared.data(from: url),
-              let decoded = try? JSONDecoder().decode(ITunesSearchResponse.self, from: data)
-        else { return }
-        results = decoded.results
+        guard let url = components?.url else { return }
+        do {
+            let (data, response) = try await URLSession.shared.data(from: url)
+            guard !Task.isCancelled,
+                  term == query.trimmingCharacters(in: .whitespaces) else { return }
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+                searchFailed = true
+                return
+            }
+            results = try JSONDecoder().decode(ITunesSearchResponse.self, from: data).results
+            hasSearched = true
+        } catch {
+            if !Task.isCancelled { searchFailed = true }
+        }
     }
 }
 
@@ -263,6 +319,7 @@ struct AppStoreSearchView: View {
 
 struct ManualAddView: View {
     let onAdd: ([AppItem]) -> Void
+    @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var scheme = ""
     @State private var photoItem: PhotosPickerItem?
@@ -294,6 +351,9 @@ struct ManualAddView: View {
             }
             .navigationTitle("addApps.manual")
             .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("common.close") { dismiss() }
+                }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("common.add") {
                         var item = AppItem(
@@ -301,7 +361,7 @@ struct ManualAddView: View {
                             urlScheme: scheme.trimmingCharacters(in: .whitespaces))
                         if let iconImage {
                             let fileName = "app-\(item.id).png"
-                            if IconStore.save(image: iconImage.centerCroppedSquare(),
+                            if IconStore.save(image: iconImage,
                                               fileName: fileName) != nil {
                                 item.iconFileName = fileName
                             }
@@ -309,15 +369,19 @@ struct ManualAddView: View {
                         onAdd([item])
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty
-                              || scheme.trimmingCharacters(in: .whitespaces).isEmpty)
+                              || !AppItem(name: "x", urlScheme: scheme).hasValidScheme)
                 }
             }
             .onChange(of: photoItem) { _, item in
                 guard let item else { return }
                 Task {
                     if let data = try? await item.loadTransferable(type: Data.self) {
-                        iconImage = UIImage(data: data)
+                        let decoded = await Task.detached {
+                            UIImage(data: data)?.centerCroppedSquare()
+                        }.value
+                        iconImage = decoded
                     }
+                    photoItem = nil
                 }
             }
         }

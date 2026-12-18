@@ -8,7 +8,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.9"
-    TARGETED_DEVICE_FAMILY: "1,2"
+    TARGETED_DEVICE_FAMILY: "1"
     MARKETING_VERSION: "2.0"
     CURRENT_PROJECT_VERSION: "2"
     CODE_SIGN_STYLE: Automatic
@@ -28,6 +28,7 @@ targets:
       properties:
         CFBundleDisplayName: EldFolder
         CFBundleLocalizations: [en, vi]
+        UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:
@@ -114,6 +115,7 @@ targets:
         CFBundleLocalizations: [en, vi]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).EldFolderWidgetBundle
     entitlements:
       path: EldFolderWidget/EldFolderWidget.entitlements
       properties:

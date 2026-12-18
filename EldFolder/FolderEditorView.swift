@@ -4,6 +4,8 @@ import UIKit
 struct FolderEditorView: View {
     @Binding var folder: Folder
     @State private var showingAddApps = false
+    @State private var launchFailed = false
+    @State private var iconTask: Task<Void, Never>?
 
     var body: some View {
         List {
@@ -12,6 +14,7 @@ struct FolderEditorView: View {
                     FolderIconView(folder: folder, size: 52)
                     TextField("folder.name", text: $folder.name)
                         .font(.headline)
+                        .onSubmit { normalizeName() }
                 }
                 NavigationLink {
                     FolderStyleEditorView(folder: $folder)
@@ -70,37 +73,81 @@ struct FolderEditorView: View {
                 addApps(newApps)
             }
         }
+        .alert("folderDetail.launchFailed", isPresented: $launchFailed) {
+            Button("common.done", role: .cancel) {}
+        }
         .task {
             await fetchMissingIcons()
         }
+        .onDisappear {
+            normalizeName()
+            iconTask?.cancel()
+        }
+    }
+
+    private func normalizeName() {
+        let trimmed = folder.name.trimmingCharacters(in: .whitespaces)
+        folder.name = trimmed.isEmpty ? String(localized: "folders.new") : trimmed
     }
 
     private func addApps(_ newApps: [AppItem]) {
-        folder.apps.append(contentsOf: newApps)
+        // Chống thêm trùng: đối chiếu bundleID hoặc scheme+tên
+        let existing = Set(folder.apps.map {
+            $0.bundleID ?? ($0.urlScheme + $0.name)
+        })
+        let fresh = newApps.filter {
+            !existing.contains($0.bundleID ?? ($0.urlScheme + $0.name))
+        }
+        folder.apps.append(contentsOf: fresh)
         Haptics.tap()
-        Task { await fetchMissingIcons() }
+        iconTask?.cancel()
+        iconTask = Task { await fetchMissingIcons() }
     }
 
-    /// Tải icon thật cho các app chưa có, cache vào App Group,
-    /// xong cập nhật lại model để widget render được.
+    /// Tải icon thật cho các app chưa có (hoặc file cache đã bị xóa),
+    /// song song, rồi áp kết quả một lần để tránh reload widget liên tục.
     private func fetchMissingIcons() async {
-        for app in folder.apps where app.iconFileName == nil {
-            if let fileName = await IconStore.fetchIcon(for: app),
-               let index = folder.apps.firstIndex(where: { $0.id == app.id }) {
+        let missing = folder.apps.filter {
+            !IconStore.fileExists(fileName: $0.iconFileName)
+        }
+        guard !missing.isEmpty else { return }
+        var results: [String: String] = [:]
+        await withTaskGroup(of: (String, String?).self) { group in
+            for app in missing {
+                group.addTask { (app.id, await IconStore.fetchIcon(for: app)) }
+            }
+            for await (id, fileName) in group {
+                if let fileName { results[id] = fileName }
+            }
+        }
+        guard !Task.isCancelled, !results.isEmpty else { return }
+        for index in folder.apps.indices {
+            if let fileName = results[folder.apps[index].id] {
                 folder.apps[index].iconFileName = fileName
             }
         }
     }
 
+    /// Mở thử: thử scheme trước (canOpenURL chỉ đúng với 50 scheme
+    /// đã khai báo), thất bại mới chuyển sang trang App Store.
     private func testLaunch(_ app: AppItem) {
         Haptics.tap()
-        if !app.urlScheme.isEmpty, let url = URL(string: app.urlScheme),
-           UIApplication.shared.canOpenURL(url) {
-            UIApplication.shared.open(url)
-        } else if let store = app.appStoreURL, let url = URL(string: store) {
-            UIApplication.shared.open(url)
-        } else if let url = app.url {
-            UIApplication.shared.open(url)
+        let storeURL = app.appStoreURL.flatMap(URL.init(string:))
+        if app.hasValidScheme,
+           let url = URL(string: AppItem.normalizedScheme(app.urlScheme)) {
+            UIApplication.shared.open(url) { success in
+                if !success {
+                    if let storeURL {
+                        UIApplication.shared.open(storeURL)
+                    } else {
+                        launchFailed = true
+                    }
+                }
+            }
+        } else if let storeURL {
+            UIApplication.shared.open(storeURL)
+        } else {
+            launchFailed = true
         }
     }
 }

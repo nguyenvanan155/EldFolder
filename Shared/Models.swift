@@ -15,25 +15,35 @@ enum GridSize: String, Codable, CaseIterable, Identifiable {
     var id: String { rawValue }
 
     func columns(for family: WidgetFamily) -> Int {
+        let raw: Int
         switch self {
-        case .auto: return family == .systemSmall ? 3 : 6
-        case .twoByTwo: return 2
-        case .threeByThree, .threeBySeven: return 3
-        case .fourByFour: return 4
+        case .auto: raw = family == .systemSmall ? 3 : 6
+        case .twoByTwo: raw = 2
+        case .threeByThree, .threeBySeven: raw = 3
+        case .fourByFour: raw = 4
         }
+        // Widget nhỏ tối đa 3 cột để ô còn bấm được
+        return family == .systemSmall ? min(raw, 3) : raw
     }
 
     func rows(for family: WidgetFamily) -> Int {
+        let raw: Int
         switch self {
         case .auto:
             switch family {
-            case .systemSmall, .systemMedium: return 3
-            default: return 6
+            case .systemSmall, .systemMedium: raw = 3
+            default: raw = 6
             }
-        case .twoByTwo: return 2
-        case .threeByThree: return 3
-        case .fourByFour: return 4
-        case .threeBySeven: return 7
+        case .twoByTwo: raw = 2
+        case .threeByThree: raw = 3
+        case .fourByFour: raw = 4
+        case .threeBySeven: raw = 7
+        }
+        // 3x7 chỉ hợp widget lớn; nhỏ/vừa bị kẹp số hàng
+        switch family {
+        case .systemSmall: return min(raw, 3)
+        case .systemMedium: return min(raw, 4)
+        default: return raw
         }
     }
 
@@ -88,13 +98,13 @@ struct FolderStyle: Codable, Hashable {
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        iconKind = try c.decodeIfPresent(FolderIconKind.self, forKey: .iconKind) ?? .sfSymbol
+        iconKind = (try? c.decodeIfPresent(FolderIconKind.self, forKey: .iconKind)) ?? .sfSymbol
         symbolName = try c.decodeIfPresent(String.self, forKey: .symbolName) ?? "square.grid.3x3.fill"
         emoji = try c.decodeIfPresent(String.self, forKey: .emoji) ?? "📁"
         colorHex1 = try c.decodeIfPresent(String.self, forKey: .colorHex1) ?? "#5B5BD6"
         colorHex2 = try c.decodeIfPresent(String.self, forKey: .colorHex2) ?? "#1C1C1E"
         customImageFileName = try c.decodeIfPresent(String.self, forKey: .customImageFileName)
-        cornerStyle = try c.decodeIfPresent(CornerStyle.self, forKey: .cornerStyle) ?? .rounded
+        cornerStyle = (try? c.decodeIfPresent(CornerStyle.self, forKey: .cornerStyle)) ?? .rounded
         transparent = try c.decodeIfPresent(Bool.self, forKey: .transparent) ?? false
     }
 }
@@ -129,7 +139,7 @@ struct AppItem: Codable, Identifiable, Hashable {
          colorHex: String = "#5B5BD6") {
         self.id = id
         self.name = name
-        self.urlScheme = urlScheme
+        self.urlScheme = AppItem.normalizedScheme(urlScheme)
         self.bundleID = bundleID
         self.trackID = trackID
         self.appStoreURL = appStoreURL
@@ -139,16 +149,44 @@ struct AppItem: Codable, Identifiable, Hashable {
         self.colorHex = colorHex
     }
 
+    /// "instagram" -> "instagram://", cắt khoảng trắng thừa.
+    static func normalizedScheme(_ raw: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty || trimmed.contains(":") { return trimmed }
+        return trimmed + "://"
+    }
+
+    /// Scheme có hợp lệ để mở không (có tiền tố scheme đúng dạng).
+    var hasValidScheme: Bool {
+        let scheme = AppItem.normalizedScheme(urlScheme)
+        guard let colon = scheme.firstIndex(of: ":") else { return false }
+        let prefix = scheme[..<colon]
+        return !prefix.isEmpty && prefix.allSatisfy {
+            $0.isLetter || $0.isNumber || $0 == "+" || $0 == "-" || $0 == "."
+        } && prefix.first!.isLetter
+    }
+
     /// Link chạm vào ô: ưu tiên scheme, không có scheme thì App Store.
     /// Lưu ý: WidgetKit Link không báo khi scheme mở thất bại, nên không
     /// thể tự fallback sau khi chạm — chỉ chọn đích đúng ngay từ đầu.
     var url: URL? {
-        if !urlScheme.isEmpty, let u = URL(string: urlScheme) { return u }
+        if hasValidScheme, let u = URL(string: AppItem.normalizedScheme(urlScheme)) { return u }
         if let appStoreURL { return URL(string: appStoreURL) }
         return nil
     }
 
     var color: Color { Color(hex: colorHex) }
+    /// URL để đặt vào Link của widget: đi qua app chính rồi
+    /// app chính mở scheme đích (widget không mở thẳng app khác).
+    var launchURL: URL? {
+        guard let target = url else { return nil }
+        var components = URLComponents()
+        components.scheme = "eldfolder"
+        components.host = "launch"
+        components.queryItems = [URLQueryItem(name: "target", value: target.absoluteString)]
+        return components.url
+    }
+
     var initial: String {
         String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased()
     }
@@ -246,7 +284,11 @@ struct Folder: Codable, Identifiable, Hashable {
     static var sample: Folder {
         Folder(id: "default",
                name: "My Folder",
-               apps: Array(AppCatalog.fallback.prefix(9)).map { $0.makeAppItem() })
+               apps: Array(AppCatalog.fallback.prefix(9)).map { entry in
+                   var item = entry.makeAppItem()
+                   item.id = "sample-" + entry.schemeName
+                   return item
+               })
     }
 }
 
@@ -265,7 +307,7 @@ struct AppSettings: Codable, Hashable {
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        defaultGridSize = try c.decodeIfPresent(GridSize.self, forKey: .defaultGridSize) ?? .auto
+        defaultGridSize = (try? c.decodeIfPresent(GridSize.self, forKey: .defaultGridSize)) ?? .auto
         hapticsEnabled = try c.decodeIfPresent(Bool.self, forKey: .hapticsEnabled) ?? true
         lastScanDate = try c.decodeIfPresent(Date.self, forKey: .lastScanDate)
     }
@@ -275,7 +317,13 @@ struct AppSettings: Codable, Hashable {
 
 extension Color {
     init(hex: String) {
-        let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        if cleaned.count == 3 { // #RGB -> #RRGGBB
+            cleaned = cleaned.map { "\($0)\($0)" }.joined()
+        }
+        if cleaned.count == 8 { // AARRGGBB -> bỏ alpha
+            cleaned = String(cleaned.dropFirst(2))
+        }
         var value: UInt64 = 0
         Scanner(string: cleaned).scanHexInt64(&value)
         let r = Double((value >> 16) & 0xFF) / 255
@@ -287,9 +335,9 @@ extension Color {
     var hexString: String {
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
         UIColor(self).getRed(&r, green: &g, blue: &b, alpha: &a)
-        return String(format: "#%02X%02X%02X",
-                      Int((r * 255).rounded()),
-                      Int((g * 255).rounded()),
-                      Int((b * 255).rounded()))
+        func byte(_ v: CGFloat) -> Int {
+            Int((min(max(v, 0), 1) * 255).rounded())
+        }
+        return String(format: "#%02X%02X%02X", byte(r), byte(g), byte(b))
     }
 }

@@ -9,7 +9,8 @@ struct CatalogEntry: Codable, Identifiable, Hashable {
     var symbol: String
     var colorHex: String
 
-    var id: String { bundleID ?? urlScheme + name }
+    // scheme+tên là duy nhất trong danh mục; bundleID có thể trùng/sai
+    var id: String { urlScheme + name }
 
     /// Scheme thuần ("instagram") để đối chiếu LSApplicationQueriesSchemes.
     var schemeName: String {
@@ -34,17 +35,25 @@ struct CatalogEntry: Codable, Identifiable, Hashable {
 /// danh mục (xếp theo độ phổ biến). Các app còn lại hiện trạng thái
 /// "không rõ" — vẫn thêm được, chạm vào ô mà app chưa cài thì không
 /// có gì xảy ra. Không có API công khai nào liệt kê app đã cài.
+private struct LossyEntry: Decodable {
+    let entry: CatalogEntry?
+    init(from decoder: Decoder) throws {
+        entry = try? CatalogEntry(from: decoder)
+    }
+}
+
 enum AppCatalog {
     static let all: [CatalogEntry] = load()
 
     private static func load() -> [CatalogEntry] {
         guard let url = Bundle.main.url(forResource: "Catalog", withExtension: "json"),
               let data = try? Data(contentsOf: url),
-              let entries = try? JSONDecoder().decode([CatalogEntry].self, from: data),
-              !entries.isEmpty else {
+              let decoded = try? JSONDecoder().decode([LossyEntry].self, from: data) else {
             return fallback
         }
-        return entries
+        // Decode lossy: một entry hỏng không làm mất cả danh mục
+        let entries = decoded.compactMap(\.entry)
+        return entries.isEmpty ? fallback : entries
     }
 
     static func entry(bundleID: String?) -> CatalogEntry? {

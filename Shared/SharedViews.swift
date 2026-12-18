@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// Ô icon của một app đích: icon thật đã cache nếu có,
 /// không thì ô màu + SF Symbol / chữ cái đầu.
@@ -18,7 +19,7 @@ struct AppIconView: View {
                 RoundedRectangle(cornerRadius: radius)
                     .fill(app.color.gradient)
                     .overlay {
-                        if app.symbol.isEmpty {
+                        if app.symbol.isEmpty || UIImage(systemName: app.symbol) == nil {
                             Text(app.initial)
                                 .font(.system(size: size * 0.45, weight: .bold))
                                 .foregroundStyle(.white)
@@ -61,7 +62,8 @@ struct FolderIconView: View {
                 gradientTile(radius: radius) { EmptyView() }
             case .sfSymbol:
                 gradientTile(radius: radius) {
-                    Image(systemName: style.symbolName)
+                    Image(systemName: UIImage(systemName: style.symbolName) == nil
+                          ? "folder.fill" : style.symbolName)
                         .font(.system(size: size * 0.44, weight: .semibold))
                         .foregroundStyle(.white)
                 }

@@ -4,7 +4,8 @@ import WidgetKit
 /// Lưu dữ liệu vào App Group để app chính và widget đọc chung.
 /// QUAN TRỌNG khi ký IPA: giữ entitlement App Group
 /// `group.site.eldrie.eldfolder` cho cả app và widget extension.
-/// Mất App Group thì widget chỉ hiện thư mục mẫu.
+/// Mất App Group thì widget chỉ hiện thư mục mẫu — app chính sẽ
+/// hiện cảnh báo khi phát hiện container không khả dụng.
 enum FolderStore {
     static let appGroupID = "group.site.eldrie.eldfolder"
     private static let foldersKeyV2 = "folders.v2"
@@ -19,24 +20,50 @@ enum FolderStore {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID)
     }
 
+    /// false khi entitlement App Group bị tool ký gỡ mất.
+    static var isAppGroupAvailable: Bool { containerURL != nil }
+
     // MARK: Thư mục
 
-    static func load() -> [Folder] {
-        if let folders = decodeFolders(key: foldersKeyV2), !folders.isEmpty {
-            return folders.sorted { $0.sortOrder < $1.sortOrder }
+    /// - Parameter migrate: chỉ app chính mới di trú dữ liệu v1;
+    ///   widget chỉ đọc, tránh ghi + reload ngay trong timeline.
+    static func load(migrate: Bool = false) -> [Folder] {
+        if let data = defaults.data(forKey: foldersKeyV2) {
+            // Key tồn tại: tôn trọng cả danh sách rỗng (xóa hết thư mục
+            // không làm thư mục mẫu sống lại).
+            if let folders = decodeFolders(data) {
+                return folders.sorted { $0.sortOrder < $1.sortOrder }
+            }
+            backupCorruptData(data)
+            return [Folder.sample]
         }
-        // Di trú dữ liệu v1 (model tự xử lý khóa cũ khi decode)
-        if let migrated = decodeFolders(key: foldersKeyV1), !migrated.isEmpty {
-            save(migrated)
-            return migrated
+        if let data = defaults.data(forKey: foldersKeyV1),
+           let migrated = decodeFolders(data), !migrated.isEmpty {
+            if migrate { save(migrated) }
+            return migrated.sorted { $0.sortOrder < $1.sortOrder }
         }
         return [Folder.sample]
     }
 
-    private static func decodeFolders(key: String) -> [Folder]? {
-        guard let data = defaults.data(forKey: key) else { return nil }
-        // JSON hỏng/thiếu trường: trả nil thay vì crash
-        return try? JSONDecoder().decode([Folder].self, from: data)
+    /// Decode "lossy": một thư mục hỏng không làm mất cả danh sách.
+    private static func decodeFolders(_ data: Data) -> [Folder]? {
+        struct LossyFolder: Decodable {
+            let folder: Folder?
+            init(from decoder: Decoder) throws {
+                folder = try? Folder(from: decoder)
+            }
+        }
+        guard let decoded = try? JSONDecoder().decode([LossyFolder].self, from: data) else {
+            return nil
+        }
+        return decoded.compactMap(\.folder)
+    }
+
+    private static func backupCorruptData(_ data: Data) {
+        let key = "folders.backup.\(Int(Date().timeIntervalSince1970))"
+        if defaults.data(forKey: key) == nil {
+            defaults.set(data, forKey: key)
+        }
     }
 
     /// Mọi lần lưu đều làm mới widget.
@@ -51,18 +78,28 @@ enum FolderStore {
 
     // MARK: Cài đặt
 
+    private static var cachedSettings: AppSettings?
+
     static func loadSettings() -> AppSettings {
-        guard let data = defaults.data(forKey: settingsKey),
-              let settings = try? JSONDecoder().decode(AppSettings.self, from: data) else {
-            return AppSettings()
+        if let cachedSettings { return cachedSettings }
+        let settings: AppSettings
+        if let data = defaults.data(forKey: settingsKey),
+           let decoded = try? JSONDecoder().decode(AppSettings.self, from: data) {
+            settings = decoded
+        } else {
+            settings = AppSettings()
         }
+        cachedSettings = settings
         return settings
     }
 
-    static func saveSettings(_ settings: AppSettings) {
+    static func saveSettings(_ settings: AppSettings, reloadWidget: Bool = true) {
+        cachedSettings = settings
         if let data = try? JSONEncoder().encode(settings) {
             defaults.set(data, forKey: settingsKey)
         }
-        WidgetCenter.shared.reloadAllTimelines()
+        if reloadWidget {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
     }
 }

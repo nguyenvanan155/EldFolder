@@ -1,28 +1,72 @@
 import Foundation
+import ImageIO
 import UIKit
 
-/// Cache icon PNG trong App Group container (thư mục Icons/) để
-/// cả app chính và widget đều đọc được. Widget không tải mạng,
-/// chỉ render file đã cache; app chính chịu trách nhiệm tải về.
+/// Cache icon PNG trong App Group container để cả app chính và
+/// widget đều đọc được. Icon app đích nằm ở `Icons/` (xóa cache
+/// được), ảnh thư mục người dùng chọn nằm ở `FolderImages/`
+/// (không bị xóa theo cache). Widget không tải mạng, chỉ render
+/// file đã cache; app chính chịu trách nhiệm tải về.
 enum IconStore {
-    static var directory: URL? {
-        guard let base = FolderStore.containerURL else { return nil }
-        let dir = base.appendingPathComponent("Icons", isDirectory: true)
+    private static let baseURL: URL? = FolderStore.containerURL
+
+    static var directory: URL? { subdirectory("Icons") }
+    static var folderImageDirectory: URL? { subdirectory("FolderImages") }
+
+    private static func subdirectory(_ name: String) -> URL? {
+        guard let base = baseURL else { return nil }
+        let dir = base.appendingPathComponent(name, isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }
 
+    private static func directory(for fileName: String) -> URL? {
+        fileName.hasPrefix("folder-") ? folderImageDirectory : directory
+    }
+
+    private static func safeName(_ fileName: String) -> String {
+        URL(fileURLWithPath: fileName).lastPathComponent
+    }
+
+    private static let imageCache = NSCache<NSString, UIImage>()
+
+    static func fileExists(fileName: String?) -> Bool {
+        guard let fileName, let dir = directory(for: fileName) else { return false }
+        return FileManager.default.fileExists(
+            atPath: dir.appendingPathComponent(safeName(fileName)).path)
+    }
+
+    /// Đọc icon dạng thumbnail tối đa ~180px để widget không
+    /// giải mã bitmap 512px cho từng ô (giới hạn bộ nhớ extension).
     static func loadImage(fileName: String?) -> UIImage? {
-        guard let fileName, let dir = directory else { return nil }
-        return UIImage(contentsOfFile: dir.appendingPathComponent(fileName).path)
+        guard let fileName, let dir = directory(for: fileName) else { return nil }
+        let name = safeName(fileName)
+        if let cached = imageCache.object(forKey: name as NSString) {
+            return cached
+        }
+        let url = dir.appendingPathComponent(name)
+        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceThumbnailMaxPixelSize: 180,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+        ]
+        guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        else { return nil }
+        let image = UIImage(cgImage: cg)
+        imageCache.setObject(image, forKey: name as NSString)
+        return image
     }
 
     @discardableResult
     static func save(data: Data, fileName: String) -> String? {
-        guard let dir = directory else { return nil }
+        let name = safeName(fileName)
+        guard let dir = directory(for: name) else { return nil }
         do {
-            try data.write(to: dir.appendingPathComponent(fileName), options: .atomic)
-            return fileName
+            try data.write(to: dir.appendingPathComponent(name),
+                           options: [.atomic, .completeUntilFirstUserAuthentication])
+            imageCache.removeObject(forKey: name as NSString)
+            return name
         } catch {
             return nil
         }
@@ -34,9 +78,28 @@ enum IconStore {
         return save(data: data, fileName: fileName)
     }
 
+    /// Sao chép file icon sang tên mới (khi nhân bản thư mục),
+    /// để hai thư mục không dùng chung một file.
+    @discardableResult
+    static func copyIcon(from sourceName: String?, to newName: String) -> String? {
+        guard let sourceName, let sourceDir = directory(for: sourceName),
+              let destDir = directory(for: newName) else { return nil }
+        let source = sourceDir.appendingPathComponent(safeName(sourceName))
+        let dest = destDir.appendingPathComponent(safeName(newName))
+        try? FileManager.default.removeItem(at: dest)
+        do {
+            try FileManager.default.copyItem(at: source, to: dest)
+            return safeName(newName)
+        } catch {
+            return nil
+        }
+    }
+
+    /// Chỉ xóa cache icon app đích, giữ ảnh thư mục người dùng chọn.
     static func clearAll() {
         guard let dir = directory else { return }
         try? FileManager.default.removeItem(at: dir)
+        imageCache.removeAllObjects()
     }
 
     static func cacheSizeBytes() -> Int64 {
@@ -50,20 +113,40 @@ enum IconStore {
 
     // MARK: Tải icon
 
+    private static func failureKey(for app: AppItem) -> String {
+        "iconFetchFailed.\(app.bundleID ?? app.id)"
+    }
+
     /// Tải icon cho một app: ưu tiên artworkURL sẵn có, sau đó tra
-    /// iTunes Lookup theo bundleID/trackID. Trả về tên file đã cache.
+    /// iTunes Lookup theo bundleID/trackID (kèm country của máy).
+    /// Icon được thu nhỏ ~180px trước khi cache. Thất bại thì
+    /// ghi nhớ 7 ngày, không thử lại mỗi lần mở app.
     static func fetchIcon(for app: AppItem) async -> String? {
         let fileName = "app-\(app.id).png"
-        if loadImage(fileName: fileName) != nil { return fileName }
+        if fileExists(fileName: fileName) { return fileName }
+
+        let defaults = FolderStore.defaults
+        if let failedAt = defaults.object(forKey: failureKey(for: app)) as? Date,
+           Date().timeIntervalSince(failedAt) < 7 * 24 * 3600 {
+            return nil
+        }
 
         var artwork: String? = app.artworkURL
         if artwork == nil {
             artwork = await lookupArtwork(bundleID: app.bundleID, trackID: app.trackID)
         }
-        guard let artwork, let url = URL(string: artwork) else { return nil }
-        guard let (data, _) = try? await URLSession.shared.data(from: url),
-              UIImage(data: data) != nil else { return nil }
-        return save(data: data, fileName: fileName)
+        guard let artwork, let url = URL(string: artwork),
+              let (data, response) = try? await URLSession.shared.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              data.count < 4_000_000,
+              let image = UIImage(data: data) else {
+            defaults.set(Date(), forKey: failureKey(for: app))
+            return nil
+        }
+        let thumbnail = image.resized(maxDimension: 180)
+        guard let saved = save(image: thumbnail, fileName: fileName) else { return nil }
+        defaults.removeObject(forKey: failureKey(for: app))
+        return saved
     }
 
     private struct LookupResponse: Decodable {
@@ -76,15 +159,21 @@ enum IconStore {
 
     static func lookupArtwork(bundleID: String?, trackID: Int?) async -> String? {
         var components = URLComponents(string: "https://itunes.apple.com/lookup")
+        var items: [URLQueryItem] = []
         if let bundleID {
-            components?.queryItems = [URLQueryItem(name: "bundleId", value: bundleID)]
+            items.append(URLQueryItem(name: "bundleId", value: bundleID))
         } else if let trackID {
-            components?.queryItems = [URLQueryItem(name: "id", value: String(trackID))]
+            items.append(URLQueryItem(name: "id", value: String(trackID)))
         } else {
             return nil
         }
+        if let region = Locale.current.region?.identifier {
+            items.append(URLQueryItem(name: "country", value: region))
+        }
+        components?.queryItems = items
         guard let url = components?.url,
-              let (data, _) = try? await URLSession.shared.data(from: url),
+              let (data, response) = try? await URLSession.shared.data(from: url),
+              (response as? HTTPURLResponse)?.statusCode == 200,
               let decoded = try? JSONDecoder().decode(LookupResponse.self, from: data),
               let first = decoded.results.first else { return nil }
         return first.artworkUrl512 ?? first.artworkUrl100
@@ -92,18 +181,29 @@ enum IconStore {
 }
 
 extension UIImage {
-    /// Cắt vuông ở giữa (cho ảnh thư mục / icon chọn từ Photos).
-    func centerCroppedSquare(maxDimension: CGFloat = 512) -> UIImage {
-        let side = min(size.width, size.height)
-        let origin = CGPoint(x: (size.width - side) / 2, y: (size.height - side) / 2)
-        let rect = CGRect(origin: origin, size: CGSize(width: side, height: side))
-        guard let cg = cgImage?.cropping(to: rect.applying(
-            CGAffineTransform(scaleX: scale, y: scale))) else { return self }
-        let cropped = UIImage(cgImage: cg, scale: scale, orientation: imageOrientation)
-        if side <= maxDimension { return cropped }
-        let target = CGSize(width: maxDimension, height: maxDimension)
+    /// Thu nhỏ giữ tỉ lệ, cạnh dài nhất không quá maxDimension (point).
+    func resized(maxDimension: CGFloat) -> UIImage {
+        let longest = max(size.width, size.height)
+        guard longest > maxDimension else { return self }
+        let scaleFactor = maxDimension / longest
+        let target = CGSize(width: size.width * scaleFactor,
+                            height: size.height * scaleFactor)
         return UIGraphicsImageRenderer(size: target).image { _ in
-            cropped.draw(in: CGRect(origin: .zero, size: target))
+            draw(in: CGRect(origin: .zero, size: target))
         }
+    }
+
+    /// Cắt vuông ở giữa (cho ảnh thư mục / icon chọn từ Photos).
+    /// Chuẩn hóa hướng EXIF trước khi cắt để ảnh chụp dọc không bị xoay.
+    func centerCroppedSquare(maxDimension: CGFloat = 512) -> UIImage {
+        let normalized = UIGraphicsImageRenderer(size: size).image { _ in
+            draw(in: CGRect(origin: .zero, size: size))
+        }
+        let side = min(normalized.size.width, normalized.size.height)
+        let origin = CGPoint(x: (normalized.size.width - side) / 2,
+                             y: (normalized.size.height - side) / 2)
+        let rect = CGRect(origin: origin, size: CGSize(width: side, height: side))
+        guard let cg = normalized.cgImage?.cropping(to: rect) else { return normalized }
+        return UIImage(cgImage: cg).resized(maxDimension: maxDimension)
     }
 }

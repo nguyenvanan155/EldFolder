@@ -7,28 +7,42 @@ import WidgetKit
 struct FolderEntity: AppEntity {
     var id: String
     var name: String
+    var appsCount: Int = 0
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "widget.folder"
     static var defaultQuery = FolderQuery()
 
     var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(title: "\(name)")
+        DisplayRepresentation(
+            title: "\(name)",
+            subtitle: "\(String(format: String(localized: "folder.appsCount"), appsCount))")
     }
 }
 
 struct FolderQuery: EntityQuery {
     func entities(for identifiers: [String]) async throws -> [FolderEntity] {
-        FolderStore.load()
-            .filter { identifiers.contains($0.id) }
-            .map { FolderEntity(id: $0.id, name: $0.name) }
+        let folders = FolderStore.load()
+        // Thư mục đã xóa: trả placeholder để màn hình cấu hình
+        // không bị trống khó hiểu
+        return identifiers.map { id in
+            if let folder = folders.first(where: { $0.id == id }) {
+                return FolderEntity(id: folder.id, name: folder.name,
+                                    appsCount: folder.apps.count)
+            }
+            return FolderEntity(id: id, name: String(localized: "folders.new"))
+        }
     }
 
     func suggestedEntities() async throws -> [FolderEntity] {
-        FolderStore.load().map { FolderEntity(id: $0.id, name: $0.name) }
+        FolderStore.load().map {
+            FolderEntity(id: $0.id, name: $0.name, appsCount: $0.apps.count)
+        }
     }
 
     func defaultResult() async -> FolderEntity? {
-        FolderStore.load().first.map { FolderEntity(id: $0.id, name: $0.name) }
+        FolderStore.load().first.map {
+            FolderEntity(id: $0.id, name: $0.name, appsCount: $0.apps.count)
+        }
     }
 }
 
@@ -84,9 +98,10 @@ struct Provider: AppIntentTimelineProvider {
     }
 
     func timeline(for configuration: SelectFolderIntent, in context: Context) async -> Timeline<FolderEntry> {
-        // App chính gọi reloadAllTimelines() sau mỗi lần lưu,
-        // nên không cần lịch làm mới định kỳ.
-        Timeline(entries: [entry(for: configuration)], policy: .never)
+        // App chính gọi reloadAllTimelines() sau mỗi lần lưu;
+        // hẹn làm mới sau 1 giờ làm lưới an toàn nếu lỡ mất reload.
+        Timeline(entries: [entry(for: configuration)],
+                 policy: .after(Date().addingTimeInterval(3600)))
     }
 
     private func entry(for configuration: SelectFolderIntent) -> FolderEntry {
@@ -109,6 +124,7 @@ struct FolderWidgetView: View {
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.widgetRenderingMode) private var renderingMode
     let entry: FolderEntry
 
     var body: some View {
@@ -128,19 +144,25 @@ struct FolderWidgetView: View {
                 if apps.isEmpty {
                     emptyState
                 } else {
-                    LazyVGrid(
-                        columns: Array(repeating: GridItem(.fixed(cell), spacing: spacing),
-                                       count: columns),
-                        spacing: spacing
-                    ) {
-                        ForEach(apps) { app in
-                            cellView(app, size: cell)
-                        }
-                        ForEach(0..<max(0, columns * rows - apps.count), id: \.self) { _ in
-                            RoundedRectangle(
-                                cornerRadius: entry.folder.style.cornerStyle.radius(for: cell))
-                                .fill(.white.opacity(contrast == .increased ? 0.25 : 0.08))
-                                .frame(width: cell, height: cell)
+                    VStack(spacing: spacing) {
+                        ForEach(0..<rows, id: \.self) { row in
+                            HStack(spacing: spacing) {
+                                ForEach(0..<columns, id: \.self) { column in
+                                    let index = row * columns + column
+                                    if index < apps.count {
+                                        cellView(apps[index], size: cell)
+                                    } else {
+                                        Link(destination: URL(string: "eldfolder://open")!) {
+                                            RoundedRectangle(
+                                                cornerRadius: entry.folder.style.cornerStyle
+                                                    .radius(for: cell))
+                                                .fill(.white.opacity(
+                                                    contrast == .increased ? 0.25 : 0.08))
+                                                .frame(width: cell, height: cell)
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -166,6 +188,8 @@ struct FolderWidgetView: View {
     private func cellView(_ app: AppItem, size: CGFloat) -> some View {
         let icon = AppIconView(app: app, size: size,
                                cornerStyle: entry.folder.style.cornerStyle)
+            .saturation(renderingMode == .accented ? 0 : 1)
+            .accessibilityLabel(app.name)
             .overlay {
                 if contrast == .increased {
                     RoundedRectangle(
@@ -173,7 +197,7 @@ struct FolderWidgetView: View {
                         .stroke(.primary, lineWidth: 1.5)
                 }
             }
-        if let url = app.url {
+        if let url = app.launchURL {
             Link(destination: url) { icon }
         } else {
             icon
@@ -188,7 +212,10 @@ struct FolderWidgetView: View {
                 Text("widget.empty")
                     .font(.caption)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(.primary)
+            .padding(10)
+            .background(.ultraThinMaterial,
+                        in: RoundedRectangle(cornerRadius: 14))
         }
     }
 }

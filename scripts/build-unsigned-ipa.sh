@@ -5,6 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 command -v xcodegen >/dev/null || brew install xcodegen
+python3 scripts/generate-icon.py
 xcodegen generate
 
 xcodebuild \
@@ -18,8 +19,5 @@ xcodebuild \
   CODE_SIGNING_ALLOWED=NO \
   CODE_SIGNING_REQUIRED=NO
 
-rm -rf Payload EldFolder-unsigned.ipa
-mkdir Payload
-cp -R build/EldFolder.xcarchive/Products/Applications/EldFolder.app Payload/
-zip -r EldFolder-unsigned.ipa Payload
+bash scripts/package-ipa.sh
 echo "Xong: EldFolder-unsigned.ipa"

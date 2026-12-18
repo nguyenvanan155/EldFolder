@@ -1120,6 +1120,102 @@
           }
         }
       }
+    },
+    "appGroup.warning": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Group is unavailable — signing dropped the entitlement, so the widget cannot sync. Re-sign keeping entitlements."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App Group không khả dụng — bước ký đã gỡ entitlement nên widget không đồng bộ được. Hãy ký lại và giữ entitlements."
+          }
+        }
+      }
+    },
+    "folder.deleteConfirm": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete this folder and all its apps?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xóa thư mục này và toàn bộ app trong đó?"
+          }
+        }
+      }
+    },
+    "folderDetail.launchFailed": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not open this app. Check its URL scheme or install the app first."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không mở được app này. Kiểm tra URL scheme hoặc cài app trước."
+          }
+        }
+      }
+    },
+    "addApps.noResults": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No results"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có kết quả"
+          }
+        }
+      }
+    },
+    "addApps.searchError": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search failed. Check your connection and try again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm kiếm thất bại. Kiểm tra mạng rồi thử lại."
+          }
+        }
+      }
+    },
+    "settings.clearIconCacheWarning": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cached app icons will be downloaded again. Folder photos you picked are kept."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icon app đã cache sẽ được tải lại. Ảnh thư mục bạn chọn vẫn được giữ."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -41,29 +41,46 @@ struct FolderStyleEditorView: View {
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 5),
                               spacing: 12) {
                         ForEach(symbols, id: \.self) { symbol in
-                            Image(systemName: symbol)
-                                .font(.title3)
-                                .frame(width: 44, height: 44)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 10)
-                                        .fill(folder.style.symbolName == symbol
-                                              ? Color.accentColor.opacity(0.25)
-                                              : Color.secondary.opacity(0.12)))
-                                .onTapGesture {
-                                    folder.style.symbolName = symbol
-                                    Haptics.tap()
-                                }
+                            Button {
+                                folder.style.symbolName = symbol
+                                Haptics.tap()
+                            } label: {
+                                Image(systemName: symbol)
+                                    .font(.title3)
+                                    .frame(width: 44, height: 44)
+                                    .background(
+                                        RoundedRectangle(cornerRadius: 10)
+                                            .fill(folder.style.symbolName == symbol
+                                                  ? Color.accentColor.opacity(0.25)
+                                                  : Color.secondary.opacity(0.12)))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(symbol)
+                            .accessibilityAddTraits(
+                                folder.style.symbolName == symbol ? .isSelected : [])
                         }
                     }
                 case .emoji:
                     TextField("style.emoji", text: $folder.style.emoji)
                         .font(.title2)
+                        .onChange(of: folder.style.emoji) { _, newValue in
+                            // Chỉ giữ một emoji/ký tự đầu tiên
+                            if newValue.count > 1 {
+                                folder.style.emoji = String(newValue.prefix(1))
+                            }
+                        }
                     LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 8),
                               spacing: 8) {
                         ForEach(emojis, id: \.self) { emoji in
-                            Text(emoji)
-                                .font(.title3)
-                                .onTapGesture { folder.style.emoji = emoji }
+                            Button {
+                                folder.style.emoji = emoji
+                            } label: {
+                                Text(emoji)
+                                    .font(.title3)
+                                    .frame(width: 44, height: 44)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(emoji)
                         }
                     }
                 case .gradient:
@@ -76,8 +93,8 @@ struct FolderStyleEditorView: View {
             }
 
             Section {
-                ColorPicker("style.color1", selection: colorBinding(\.colorHex1))
-                ColorPicker("style.color2", selection: colorBinding(\.colorHex2))
+                ColorPicker("style.color1", selection: colorBinding(\.colorHex1), supportsOpacity: false)
+                ColorPicker("style.color2", selection: colorBinding(\.colorHex2), supportsOpacity: false)
                 Picker("style.corner", selection: $folder.style.cornerStyle) {
                     Text("corner.rounded").tag(CornerStyle.rounded)
                     Text("corner.squircle").tag(CornerStyle.squircle)
@@ -91,9 +108,12 @@ struct FolderStyleEditorView: View {
         .onChange(of: photoItem) { _, item in
             guard let item else { return }
             Task {
-                guard let data = try? await item.loadTransferable(type: Data.self),
-                      let image = UIImage(data: data) else { return }
-                let cropped = image.centerCroppedSquare()
+                defer { photoItem = nil }
+                guard let data = try? await item.loadTransferable(type: Data.self) else { return }
+                let cropped = await Task.detached {
+                    UIImage(data: data)?.centerCroppedSquare()
+                }.value
+                guard let cropped else { return }
                 let fileName = "folder-\(folder.id).png"
                 if IconStore.save(image: cropped, fileName: fileName) != nil {
                     folder.style.customImageFileName = fileName

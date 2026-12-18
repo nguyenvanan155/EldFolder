@@ -1942,8 +1942,7 @@
   "name": "AFK Arena",
   "urlScheme": "afkarena://",
   "symbol": "shield.fill",
-  "colorHex": "#8B5E3C",
-  "bundleID": "com.lilithgame.rok.ios"
+  "colorHex": "#8B5E3C"
  },
  {
   "name": "Rise of Kingdoms",
