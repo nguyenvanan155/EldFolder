@@ -2,8 +2,8 @@
 """Tải icon thật của 60 app đầu Catalog vào bundle app + widget."""
 import json, pathlib, urllib.request, urllib.parse, shutil
 root = pathlib.Path(__file__).resolve().parent.parent
-catalog = json.loads((root/'EldFolder/Catalog.json').read_text())[:60]
-out_dirs = [root/'EldFolder/BundledIcons', root/'EldFolderWidget/BundledIcons']
+catalog = [a for a in json.loads((root/'EldFolder/Catalog.json').read_text()) if a.get('bundleID')][:80]
+out_dirs = [root/'Shared/BundledIcons']
 for d in out_dirs: d.mkdir(exist_ok=True)
 for app in catalog:
     bid = app.get('bundleID')
@@ -20,5 +20,3 @@ for app in catalog:
                 print('icon', bid)
         except Exception as e:
             print('skip', bid, e)
-    if dest.exists():
-        shutil.copy(dest, out_dirs[1]/dest.name)
