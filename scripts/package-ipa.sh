@@ -28,5 +28,5 @@ for target in Payload/EldFolder.app Payload/EldFolder.app/PlugIns/EldFolderWidge
   fi
 done
 
-ditto -c -k --sequesterRsrc --keepParent Payload EldFolder-unsigned.ipa
+ditto -c -k --keepParent Payload EldFolder-unsigned.ipa
 ls -lh EldFolder-unsigned.ipa
