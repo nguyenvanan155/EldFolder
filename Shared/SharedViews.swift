@@ -8,10 +8,21 @@ struct AppIconView: View {
     var size: CGFloat = 44
     var cornerStyle: CornerStyle = .rounded
 
+    private var bundledIcon: UIImage? {
+        guard let bid = app.bundleID,
+              let url = Bundle.main.url(forResource: bid, withExtension: "png",
+                                        subdirectory: "BundledIcons")
+                ?? Bundle.main.url(forResource: bid, withExtension: "png")
+        else { return nil }
+        return UIImage(contentsOfFile: url.path)
+    }
+
     var body: some View {
         let radius = cornerStyle.radius(for: size)
         Group {
-            if let image = IconStore.loadImage(fileName: app.iconFileName) {
+            if let image = IconStore.loadImage(fileName: app.iconFileName)
+                ?? bundledIcon {
+
                 Image(uiImage: image)
                     .resizable()
                     .scaledToFill()

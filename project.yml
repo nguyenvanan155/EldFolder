@@ -20,6 +20,9 @@ targets:
     sources:
       - EldFolder
       - Shared
+    resources:
+      - path: EldFolder/BundledIcons
+        type: folder
     dependencies:
       - target: EldFolderWidget
         embed: true
@@ -108,6 +111,9 @@ targets:
     sources:
       - EldFolderWidget
       - Shared
+    resources:
+      - path: EldFolderWidget/BundledIcons
+        type: folder
     info:
       path: EldFolderWidget/Info.plist
       properties:

@@ -206,14 +206,7 @@ struct FolderWidgetView: View {
                                     } else if index < apps.count {
                                         Color.clear.frame(width: cell, height: cell)
                                     } else {
-                                        Link(destination: URL(string: "eldfolder://open")!) {
-                                            RoundedRectangle(
-                                                cornerRadius: entry.folder.style.cornerStyle
-                                                    .radius(for: cell))
-                                                .fill(.white.opacity(
-                                                    contrast == .increased ? 0.25 : 0.08))
-                                                .frame(width: cell, height: cell)
-                                        }
+                                        Color.clear.frame(width: cell, height: cell)
                                     }
                                 }
                             }
@@ -293,8 +286,7 @@ struct FolderWidgetView: View {
             }
         if let target = app.url, target.scheme == "https" {
             // Universal link: mở thẳng app đích, không qua EldFolder
-            Button(intent: OpenAppIntent(url: target)) { icon }
-                .buttonStyle(.plain)
+            Link(destination: target) { icon }
         } else if let url = app.launchURL {
             Link(destination: url) { icon }
         } else {
