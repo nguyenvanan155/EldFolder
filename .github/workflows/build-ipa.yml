@@ -24,6 +24,9 @@ jobs:
       - name: Generate icon
         run: python3 scripts/generate-icon.py
 
+      - name: Tai icon app dong goi san
+      run: python3 scripts/fetch-icons.py
+      
       - name: Generate Xcode project
         run: xcodegen generate
 
