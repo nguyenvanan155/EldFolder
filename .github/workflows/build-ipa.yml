@@ -38,8 +38,7 @@ jobs:
             -archivePath build/EldFolder.xcarchive \
             archive \
             CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-          CURRENT_PROJECT_VERSION=${{ github.run_number }}
+            CODE_SIGNING_REQUIRED=NO
 
       - name: Package unsigned IPA
         run: |
