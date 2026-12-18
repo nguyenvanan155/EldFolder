@@ -28,6 +28,7 @@ targets:
       properties:
         CFBundleDisplayName: EldFolder
         CFBundleLocalizations: [en, vi]
+        UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
         UISupportedInterfaceOrientations:

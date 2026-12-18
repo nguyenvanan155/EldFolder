@@ -87,6 +87,20 @@ struct SelectFolderIntent: WidgetConfigurationIntent {
     var customRows: Int
 }
 
+/// Mở thẳng app đích bằng universal link, không qua app chính.
+struct OpenAppIntent: AppIntent {
+    static var title: LocalizedStringResource = "widget.openApp"
+    @Parameter(title: "URL") var urlString: String
+    init() { urlString = "" }
+    init(url: URL) { urlString = url.absoluteString }
+    func perform() async throws -> some IntentResult {
+        if let url = URL(string: urlString) {
+            return .result(opensIntent: OpenURLIntent(url))
+        }
+        return .result()
+    }
+}
+
 // MARK: - Timeline (tĩnh, chỉ nạp lại khi dữ liệu đổi)
 
 struct FolderEntry: TimelineEntry {
@@ -268,7 +282,11 @@ struct FolderWidgetView: View {
                         .stroke(.primary, lineWidth: 1.5)
                 }
             }
-        if let url = app.launchURL {
+        if let target = app.url, target.scheme == "https" {
+            // Universal link: mở thẳng app đích, không qua EldFolder
+            Button(intent: OpenAppIntent(url: target)) { icon }
+                .buttonStyle(.plain)
+        } else if let url = app.launchURL {
             Link(destination: url) { icon }
         } else {
             icon

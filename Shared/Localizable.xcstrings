@@ -1856,6 +1856,22 @@
           }
         }
       }
+    },
+    "widget.openApp": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open app"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở ứng dụng"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
