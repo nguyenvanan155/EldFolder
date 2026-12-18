@@ -78,6 +78,13 @@ struct SelectFolderIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "widget.gridSize", default: .auto)
     var gridSize: GridSizeOption
+
+    /// Lưới tùy chỉnh: đặt > 0 để ghi đè cỡ lưới ở trên.
+    @Parameter(title: "widget.customColumns", default: 0)
+    var customColumns: Int
+
+    @Parameter(title: "widget.customRows", default: 0)
+    var customRows: Int
 }
 
 // MARK: - Timeline (tĩnh, chỉ nạp lại khi dữ liệu đổi)
@@ -86,6 +93,8 @@ struct FolderEntry: TimelineEntry {
     let date: Date
     let folder: Folder
     let gridSize: GridSize
+    var customColumns: Int = 0
+    var customRows: Int = 0
 }
 
 struct Provider: AppIntentTimelineProvider {
@@ -114,7 +123,9 @@ struct Provider: AppIntentTimelineProvider {
         if grid == .auto {
             grid = FolderStore.loadSettings().defaultGridSize
         }
-        return FolderEntry(date: .now, folder: folder, gridSize: grid)
+        return FolderEntry(date: .now, folder: folder, gridSize: grid,
+                           customColumns: configuration.customColumns,
+                           customRows: configuration.customRows)
     }
 }
 
@@ -129,10 +140,15 @@ struct FolderWidgetView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let columns = entry.gridSize.columns(for: family)
-            let rows = entry.gridSize.rows(for: family)
-            let spacing: CGFloat = 6
-            let inset: CGFloat = 20 // lề hai phía, vì đã tắt content margins
+            let isAccessory = family == .accessoryRectangular || family == .accessoryCircular
+            let columns = entry.customColumns > 0 && !isAccessory
+                ? min(max(entry.customColumns, 1), 6)
+                : entry.gridSize.columns(for: family)
+            let rows = entry.customRows > 0 && !isAccessory
+                ? min(max(entry.customRows, 1), 7)
+                : entry.gridSize.rows(for: family)
+            let spacing: CGFloat = isAccessory ? 3 : 6
+            let inset: CGFloat = isAccessory ? 4 : 20 // lề hai phía, vì đã tắt content margins
             let cell = min(
                 (geo.size.width - inset - spacing * CGFloat(columns - 1)) / CGFloat(columns),
                 (geo.size.height - inset - spacing * CGFloat(rows - 1)) / CGFloat(rows)
@@ -149,8 +165,10 @@ struct FolderWidgetView: View {
                             HStack(spacing: spacing) {
                                 ForEach(0..<columns, id: \.self) { column in
                                     let index = row * columns + column
-                                    if index < apps.count {
+                                    if index < apps.count, !apps[index].isSpacer {
                                         cellView(apps[index], size: cell)
+                                    } else if index < apps.count {
+                                        Color.clear.frame(width: cell, height: cell)
                                     } else {
                                         Link(destination: URL(string: "eldfolder://open")!) {
                                             RoundedRectangle(
@@ -171,8 +189,12 @@ struct FolderWidgetView: View {
             .frame(width: geo.size.width, height: geo.size.height)
         }
         .containerBackground(for: .widget) {
-            if entry.folder.style.transparent {
+            if entry.folder.style.backgroundStyle == .transparent
+                || entry.folder.style.transparent
+                || family == .accessoryRectangular || family == .accessoryCircular {
                 Color.clear
+            } else if entry.folder.style.backgroundStyle == .solid {
+                entry.folder.style.color1
             } else {
                 ZStack {
                     entry.folder.style.gradient
@@ -186,8 +208,20 @@ struct FolderWidgetView: View {
 
     @ViewBuilder
     private func cellView(_ app: AppItem, size: CGFloat) -> some View {
-        let icon = AppIconView(app: app, size: size,
-                               cornerStyle: entry.folder.style.cornerStyle)
+        let showName = entry.folder.style.showNames
+            && family != .accessoryRectangular && family != .accessoryCircular
+        let iconSize = size * entry.folder.style.iconScale * (showName ? 0.78 : 1)
+        let icon = VStack(spacing: 1) {
+            AppIconView(app: app, size: iconSize,
+                        cornerStyle: entry.folder.style.cornerStyle)
+            if showName {
+                Text(app.name)
+                    .font(.system(size: max(7, size * 0.16)))
+                    .lineLimit(1)
+                    .foregroundStyle(.primary)
+            }
+        }
+        .frame(width: size, height: size)
             .saturation(renderingMode == .accented ? 0 : 1)
             .accessibilityLabel(app.name)
             .overlay {
@@ -229,7 +263,8 @@ struct EldFolderWidget: Widget {
         }
         .configurationDisplayName("widget.name")
         .description("widget.description")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
+                            .accessoryRectangular, .accessoryCircular])
         .contentMarginsDisabled()
     }
 }

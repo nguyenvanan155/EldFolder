@@ -22,8 +22,14 @@ enum GridSize: String, Codable, CaseIterable, Identifiable {
         case .threeByThree, .threeBySeven: raw = 3
         case .fourByFour: raw = 4
         }
-        // Widget nhỏ tối đa 3 cột để ô còn bấm được
-        return family == .systemSmall ? min(raw, 3) : raw
+        // Widget nhỏ tối đa 3 cột để ô còn bấm được;
+        // màn hình khóa: chữ nhật 4 cột, tròn 2 cột
+        switch family {
+        case .systemSmall: return min(raw, 3)
+        case .accessoryRectangular: return 4
+        case .accessoryCircular: return 2
+        default: return raw
+        }
     }
 
     func rows(for family: WidgetFamily) -> Int {
@@ -43,6 +49,7 @@ enum GridSize: String, Codable, CaseIterable, Identifiable {
         switch family {
         case .systemSmall: return min(raw, 3)
         case .systemMedium: return min(raw, 4)
+        case .accessoryRectangular, .accessoryCircular: return 2
         default: return raw
         }
     }
@@ -56,6 +63,10 @@ enum GridSize: String, Codable, CaseIterable, Identifiable {
 
 enum FolderIconKind: String, Codable, CaseIterable {
     case sfSymbol, emoji, gradient, customImage
+}
+
+enum FolderBackgroundStyle: String, Codable, CaseIterable {
+    case gradient, solid, transparent
 }
 
 enum CornerStyle: String, Codable, CaseIterable {
@@ -81,6 +92,11 @@ struct FolderStyle: Codable, Hashable {
     var cornerStyle: CornerStyle = .rounded
     /// Nền widget trong suốt (chỉ hiện các ô app).
     var transparent: Bool = false
+    var backgroundStyle: FolderBackgroundStyle = .gradient
+    /// Tỉ lệ cỡ icon trong ô widget (0.7 - 1.0).
+    var iconScale: Double = 1.0
+    /// Hiện tên app dưới icon trong widget.
+    var showNames: Bool = false
 
     var color1: Color { Color(hex: colorHex1) }
     var color2: Color { Color(hex: colorHex2) }
@@ -94,6 +110,7 @@ struct FolderStyle: Codable, Hashable {
     private enum CodingKeys: String, CodingKey {
         case iconKind, symbolName, emoji, colorHex1, colorHex2
         case customImageFileName, cornerStyle, transparent
+        case backgroundStyle, iconScale, showNames
     }
 
     init(from decoder: Decoder) throws {
@@ -106,6 +123,10 @@ struct FolderStyle: Codable, Hashable {
         customImageFileName = try c.decodeIfPresent(String.self, forKey: .customImageFileName)
         cornerStyle = (try? c.decodeIfPresent(CornerStyle.self, forKey: .cornerStyle)) ?? .rounded
         transparent = try c.decodeIfPresent(Bool.self, forKey: .transparent) ?? false
+        backgroundStyle = (try? c.decodeIfPresent(FolderBackgroundStyle.self, forKey: .backgroundStyle))
+            ?? (transparent ? .transparent : .gradient)
+        iconScale = min(max(try c.decodeIfPresent(Double.self, forKey: .iconScale) ?? 1.0, 0.7), 1.0)
+        showNames = try c.decodeIfPresent(Bool.self, forKey: .showNames) ?? false
     }
 }
 
@@ -126,6 +147,8 @@ struct AppItem: Codable, Identifiable, Hashable {
     /// SF Symbol dự phòng khi chưa có icon thật.
     var symbol: String
     var colorHex: String
+    /// Ô trống giữ chỗ trong lưới widget.
+    var isSpacer: Bool = false
 
     init(id: String = UUID().uuidString,
          name: String,
@@ -193,7 +216,7 @@ struct AppItem: Codable, Identifiable, Hashable {
 
     private enum CodingKeys: String, CodingKey {
         case id, name, urlScheme, urlString, bundleID, trackID, appStoreURL
-        case iconFileName, artworkURL, symbol, colorHex
+        case iconFileName, artworkURL, symbol, colorHex, isSpacer
     }
 
     init(from decoder: Decoder) throws {
@@ -210,6 +233,7 @@ struct AppItem: Codable, Identifiable, Hashable {
         artworkURL = try c.decodeIfPresent(String.self, forKey: .artworkURL)
         symbol = try c.decodeIfPresent(String.self, forKey: .symbol) ?? ""
         colorHex = try c.decodeIfPresent(String.self, forKey: .colorHex) ?? "#5B5BD6"
+        isSpacer = try c.decodeIfPresent(Bool.self, forKey: .isSpacer) ?? false
     }
 
     func encode(to encoder: Encoder) throws {
@@ -224,6 +248,7 @@ struct AppItem: Codable, Identifiable, Hashable {
         try c.encodeIfPresent(artworkURL, forKey: .artworkURL)
         try c.encode(symbol, forKey: .symbol)
         try c.encode(colorHex, forKey: .colorHex)
+        try c.encode(isSpacer, forKey: .isSpacer)
     }
 }
 

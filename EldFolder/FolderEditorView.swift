@@ -6,6 +6,7 @@ struct FolderEditorView: View {
     @State private var showingAddApps = false
     @State private var launchFailed = false
     @State private var iconTask: Task<Void, Never>?
+    @State private var previewSize = 0 // 0 nhỏ, 1 vừa, 2 lớn, 3 khóa
 
     var body: some View {
         List {
@@ -20,6 +21,23 @@ struct FolderEditorView: View {
                     FolderStyleEditorView(folder: $folder)
                 } label: {
                     Label("folderDetail.iconStyle", systemImage: "paintpalette")
+                }
+            }
+
+            Section {
+                Picker("folderDetail.preview", selection: $previewSize) {
+                    Text("preview.small").tag(0)
+                    Text("preview.medium").tag(1)
+                    Text("preview.large").tag(2)
+                    Text("preview.lock").tag(3)
+                }
+                .pickerStyle(.segmented)
+                previewGrid
+                let capacity = [9, 18, 36, 8][previewSize]
+                if folder.apps.count > capacity {
+                    Text(String(format: String(localized: "folderDetail.hiddenApps"),
+                                folder.apps.count - capacity))
+                        .font(.caption).foregroundStyle(.secondary)
                 }
             }
 
@@ -64,6 +82,15 @@ struct FolderEditorView: View {
                 } label: {
                     Label("folderDetail.addApps", systemImage: "plus.circle")
                 }
+                Button {
+                    var spacer = AppItem(name: String(localized: "folderDetail.spacer"),
+                                         urlScheme: "")
+                    spacer.isSpacer = true
+                    folder.apps.append(spacer)
+                    Haptics.tap()
+                } label: {
+                    Label("folderDetail.addSpacer", systemImage: "square.dashed")
+                }
             }
         }
         .navigationTitle(folder.name)
@@ -83,6 +110,38 @@ struct FolderEditorView: View {
             normalizeName()
             iconTask?.cancel()
         }
+    }
+
+    private var previewGrid: some View {
+        let columns = [3, 6, 6, 4][previewSize]
+        let capacity = [9, 18, 36, 8][previewSize]
+        let shown = Array(folder.apps.prefix(capacity))
+        return LazyVGrid(
+            columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: columns),
+            spacing: 6
+        ) {
+            ForEach(shown) { app in
+                if app.isSpacer {
+                    Color.clear.frame(height: 40)
+                } else {
+                    Button { testLaunch(app) } label: {
+                        VStack(spacing: 2) {
+                            AppIconView(app: app, size: 40,
+                                        cornerStyle: folder.style.cornerStyle)
+                            if folder.style.showNames {
+                                Text(app.name).font(.caption2).lineLimit(1)
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(8)
+        .background(folder.style.backgroundStyle == .transparent
+                    ? Color.secondary.opacity(0.12)
+                    : folder.style.color1.opacity(0.35),
+                    in: RoundedRectangle(cornerRadius: 16))
     }
 
     private func normalizeName() {

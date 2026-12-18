@@ -27,6 +27,8 @@ targets:
       path: EldFolder/Info.plist
       properties:
         CFBundleDisplayName: EldFolder
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, vi]
         UILaunchScreen: {}
         UIApplicationSceneManifest:
@@ -112,6 +114,8 @@ targets:
       path: EldFolderWidget/Info.plist
       properties:
         CFBundleDisplayName: EldFolder
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [en, vi]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension

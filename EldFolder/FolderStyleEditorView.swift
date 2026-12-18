@@ -101,7 +101,16 @@ struct FolderStyleEditorView: View {
                     Text("corner.circle").tag(CornerStyle.circle)
                     Text("corner.sharp").tag(CornerStyle.sharp)
                 }
-                Toggle("style.transparent", isOn: $folder.style.transparent)
+                Picker("style.background", selection: $folder.style.backgroundStyle) {
+                    Text("style.background.gradient").tag(FolderBackgroundStyle.gradient)
+                    Text("style.background.solid").tag(FolderBackgroundStyle.solid)
+                    Text("style.background.transparent").tag(FolderBackgroundStyle.transparent)
+                }
+                HStack {
+                    Text("style.iconSize")
+                    Slider(value: $folder.style.iconScale, in: 0.7...1.0, step: 0.05)
+                }
+                Toggle("style.showNames", isOn: $folder.style.showNames)
             }
         }
         .navigationTitle("style.title")

@@ -324,13 +324,22 @@ struct ManualAddView: View {
     @State private var scheme = ""
     @State private var photoItem: PhotosPickerItem?
     @State private var iconImage: UIImage?
+    @State private var itemType = 0 // 0 app, 1 web, 2 phím tắt
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
+                    Picker("manual.type", selection: $itemType) {
+                        Text("manual.type.app").tag(0)
+                        Text("manual.type.web").tag(1)
+                        Text("manual.type.shortcut").tag(2)
+                    }
+                    .pickerStyle(.segmented)
                     TextField("manual.name", text: $name)
-                    TextField("manual.scheme", text: $scheme)
+                    TextField(itemType == 1 ? "manual.url"
+                              : itemType == 2 ? "manual.shortcutName" : "manual.scheme",
+                              text: $scheme)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     PhotosPicker(selection: $photoItem, matching: .images) {
@@ -356,9 +365,21 @@ struct ManualAddView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("common.add") {
+                        let raw = scheme.trimmingCharacters(in: .whitespaces)
+                        let finalScheme: String
+                        switch itemType {
+                        case 1:
+                            finalScheme = raw.hasPrefix("http") ? raw : "https://" + raw
+                        case 2:
+                            let encoded = raw.addingPercentEncoding(
+                                withAllowedCharacters: .urlQueryAllowed) ?? raw
+                            finalScheme = "shortcuts://run-shortcut?name=" + encoded
+                        default:
+                            finalScheme = raw
+                        }
                         var item = AppItem(
                             name: name.trimmingCharacters(in: .whitespaces),
-                            urlScheme: scheme.trimmingCharacters(in: .whitespaces))
+                            urlScheme: finalScheme)
                         if let iconImage {
                             let fileName = "app-\(item.id).png"
                             if IconStore.save(image: iconImage,
@@ -369,7 +390,9 @@ struct ManualAddView: View {
                         onAdd([item])
                     }
                     .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty
-                              || !AppItem(name: "x", urlScheme: scheme).hasValidScheme)
+                              || scheme.trimmingCharacters(in: .whitespaces).isEmpty
+                              || (itemType == 0
+                                  && !AppItem(name: "x", urlScheme: scheme).hasValidScheme))
                 }
             }
             .onChange(of: photoItem) { _, item in

@@ -1,11 +1,14 @@
 import SwiftUI
 import UIKit
+import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @Binding var folders: [Folder]
     @State private var settings = FolderStore.loadSettings()
     @State private var confirmingClearCache = false
+    @State private var importingBackup = false
+    @State private var backupMessage: String?
     @State private var scanResult: String?
     @State private var cacheBytes: Int64 = IconStore.cacheSizeBytes()
 
@@ -57,11 +60,28 @@ struct SettingsView: View {
                     }
                 }
             }
+            Section {
+                ShareLink(item: backupFileURL()) {
+                    Label("settings.exportBackup", systemImage: "square.and.arrow.up")
+                }
+                Button {
+                    importingBackup = true
+                } label: {
+                    Label("settings.importBackup", systemImage: "square.and.arrow.down")
+                }
+                if let backupMessage {
+                    Text(backupMessage).font(.caption).foregroundStyle(.secondary)
+                }
+            }
             .navigationTitle("settings.title")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("common.done") { dismiss() }
                 }
+            }
+            .fileImporter(isPresented: $importingBackup,
+                          allowedContentTypes: [.json]) { result in
+                importBackup(result)
             }
             .confirmationDialog("settings.clearIconCacheWarning",
                                 isPresented: $confirmingClearCache,
@@ -87,6 +107,34 @@ struct SettingsView: View {
                     reloadWidget: oldValue.defaultGridSize != newValue.defaultGridSize)
             }
         }
+    }
+
+    private func backupFileURL() -> URL {
+        let url = FileManager.default.temporaryDirectory
+            .appendingPathComponent("EldFolder-backup.json")
+        if let data = try? JSONEncoder().encode(folders) {
+            try? data.write(to: url, options: .atomic)
+        }
+        return url
+    }
+
+    private func importBackup(_ result: Result<URL, Error>) {
+        guard case .success(let url) = result else { return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let data = try? Data(contentsOf: url),
+              var imported = try? JSONDecoder().decode([Folder].self, from: data) else {
+            backupMessage = String(localized: "settings.importFailed")
+            return
+        }
+        // Icon sẽ tải lại từ App Store khi mở từng thư mục
+        for i in imported.indices {
+            for j in imported[i].apps.indices {
+                imported[i].apps[j].iconFileName = nil
+            }
+        }
+        folders = imported
+        backupMessage = String(localized: "settings.importDone")
     }
 
     /// Quét lại: chỉ 50 scheme khai trong LSApplicationQueriesSchemes
