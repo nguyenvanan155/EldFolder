@@ -103,14 +103,36 @@ struct Provider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: SelectFolderIntent, in context: Context) async -> FolderEntry {
-        entry(for: configuration)
+        await entryWithIcons(for: configuration)
     }
 
     func timeline(for configuration: SelectFolderIntent, in context: Context) async -> Timeline<FolderEntry> {
         // App chính gọi reloadAllTimelines() sau mỗi lần lưu;
         // hẹn làm mới sau 1 giờ làm lưới an toàn nếu lỡ mất reload.
-        Timeline(entries: [entry(for: configuration)],
+        Timeline(entries: [await entryWithIcons(for: configuration)],
                  policy: .after(Date().addingTimeInterval(3600)))
+    }
+
+    /// Widget tự tải icon thật nếu App Group không đồng bộ được
+    /// với app chính (ký sideload hay mất App Group).
+    private func entryWithIcons(for configuration: SelectFolderIntent) async -> FolderEntry {
+        var result = entry(for: configuration)
+        var folder = result.folder
+        var changed = false
+        for i in folder.apps.indices
+        where folder.apps[i].iconFileName == nil && !folder.apps[i].isSpacer {
+            if let fileName = await IconStore.fetchIcon(for: folder.apps[i]) {
+                folder.apps[i].iconFileName = fileName
+                changed = true
+            }
+        }
+        if changed {
+            result = FolderEntry(date: result.date, folder: folder,
+                                 gridSize: result.gridSize,
+                                 customColumns: result.customColumns,
+                                 customRows: result.customRows)
+        }
+        return result
     }
 
     private func entry(for configuration: SelectFolderIntent) -> FolderEntry {

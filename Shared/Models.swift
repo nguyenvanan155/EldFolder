@@ -205,7 +205,32 @@ struct AppItem: Codable, Identifiable, Hashable {
     /// Link chạm vào ô: ưu tiên scheme, không có scheme thì App Store.
     /// Lưu ý: WidgetKit Link không báo khi scheme mở thất bại, nên không
     /// thể tự fallback sau khi chạm — chỉ chọn đích đúng ngay từ đầu.
+    /// Universal link của app phổ biến: mở thẳng app đích,
+    /// không bị iOS hỏi "Mở trong ...?" như custom scheme.
+    static let universalLinks: [String: String] = [
+        "instagram": "https://www.instagram.com/",
+        "fb": "https://www.facebook.com/",
+        "fb-messenger": "https://m.me/",
+        "youtube": "https://www.youtube.com/",
+        "snssdk1233": "https://www.tiktok.com/",
+        "tg": "https://t.me/",
+        "whatsapp": "https://wa.me/",
+        "spotify": "https://open.spotify.com/",
+        "twitter": "https://x.com/",
+        "barcelona": "https://www.threads.net/",
+        "googlegmail": "https://mail.google.com/",
+        "comgooglemaps": "https://maps.google.com/",
+        "discord": "https://discord.com/app",
+        "github": "https://github.com/",
+        "chatgpt": "https://chatgpt.com/",
+        "shopee": "https://shopee.vn/",
+        "zalo": "https://zalo.me/",
+    ]
+
     var url: URL? {
+        let schemeName = urlScheme.split(separator: ":").first.map(String.init) ?? ""
+        if let universal = AppItem.universalLinks[schemeName],
+           let u = URL(string: universal) { return u }
         if hasValidScheme, let u = URL(string: AppItem.normalizedScheme(urlScheme)) { return u }
         if let appStoreURL { return URL(string: appStoreURL) }
         return nil
