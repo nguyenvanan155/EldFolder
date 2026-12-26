@@ -28,8 +28,7 @@ struct MiniGrid: View {
             }
         }
         .padding(8)
-        .background(Panel(style: folder.style),
-                    in: RoundedRectangle(cornerRadius: side * 0.21))
+        .background { Panel(style: folder.style).clipShape(RoundedRectangle(cornerRadius: side * 0.21)) }
     }
 }
 
