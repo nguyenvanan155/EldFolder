@@ -34,20 +34,38 @@ enum IconStore {
         return cache
     }()
 
-    static func bundledURL(_ app: AppItem, useVideo: Bool = false) -> URL? {
-        let local: URL?
-        if let key = app.custom?.resource, key.hasPrefix("seed-"), !key.contains("/") {
-            local = Bundle.main.url(forResource:key,withExtension:"png",subdirectory:"BundledIcons")
-        } else { local = nil }
-        if useVideo, let local { return local }
-        guard let bid = app.artID, !bid.contains("/") else { return local }
-        return Bundle.main.url(forResource:bid,withExtension:"jpg",subdirectory:"BundledIcons")
-            ?? Bundle.main.url(forResource:bid,withExtension:"png",subdirectory:"BundledIcons")
-            ?? local
+    // The same artwork index sits in both bundles, independent of the
+    // installed app's launch ID and any App Group entitlement.
+    private static let artworkIndex: [String:String] = {
+        guard let url = Bundle.main.url(forResource:"ArtworkIndex",withExtension:"json",subdirectory:"BundledIcons"),
+              let data = try? Data(contentsOf:url),
+              let index = try? JSONDecoder().decode([String:String].self,from:data) else { return [:] }
+        return index
+    }()
+
+    static func matchedStoreID(_ app: AppItem) -> String? {
+        guard let resource = app.custom?.resource else { return nil }
+        return artworkIndex[resource]
     }
 
-    static func bundledImage(_ app: AppItem, useVideo: Bool) -> UIImage? {
-        guard let url = bundledURL(app,useVideo:useVideo) else { return nil }
+    private static func catalogURL(_ identifier:String?) -> URL? {
+        guard let bid = identifier, !bid.isEmpty, !bid.contains("/") else { return nil }
+        return Bundle.main.url(forResource:bid,withExtension:"jpg",subdirectory:"BundledIcons")
+            ?? Bundle.main.url(forResource:bid,withExtension:"png",subdirectory:"BundledIcons")
+    }
+
+    static func bundledURL(_ app: AppItem) -> URL? {
+        catalogURL(app.artID) ?? catalogURL(matchedStoreID(app))
+    }
+
+    private static func backupURL(_ app:AppItem) -> URL? {
+        guard let resource = app.custom?.resource, resource.hasPrefix("seed-"),
+              resource.dropFirst(5).allSatisfy(\.isNumber) else { return nil }
+        return catalogURL(resource)
+    }
+
+    private static func cached(_ url:URL?) -> UIImage? {
+        guard let url else { return nil }
         let key = url.absoluteString as NSString
         if let image = imageCache.object(forKey:key) { return image }
         guard let image = thumbnail(url) else { return nil }
@@ -55,7 +73,33 @@ enum IconStore {
         return image
     }
 
-    static func hasBundled(_ app: AppItem) -> Bool { bundledURL(app) != nil }
+    private static let unavailable = NSCache<NSString,NSDate>()
+    private static func systemImage(_ app:AppItem) -> UIImage? {
+        guard let bid = app.artID, bid.hasPrefix("com.apple."), Thread.isMainThread else { return nil }
+        let key = ("system:" + bid) as NSString
+        if let image = imageCache.object(forKey:key) { return image }
+        if let recent = unavailable.object(forKey:key), recent.timeIntervalSinceNow > -300 { return nil }
+        guard let image = FXSystemIcon(bid) else {
+            unavailable.setObject(NSDate(),forKey:key)
+            return nil
+        }
+        imageCache.setObject(image,forKey:key)
+        return image
+    }
+
+    static func original(_ app:AppItem) -> (image:UIImage?, source:String) {
+        if let system = systemImage(app) { return (system,"iOS trên máy") }
+        if let image = cached(bundledURL(app)) {
+            return (image,app.artID == "local.folderx.direct" ? "FolderX" : "App Store")
+        }
+        if let image = loadImage(fileName:app.iconFileName) { return (image,"Ảnh đã lưu") }
+        if let image = cached(backupURL(app)) { return (image,"Dự phòng từ video") }
+        return (nil,"Biểu tượng mặc định")
+    }
+
+    static func hasBundled(_ app: AppItem) -> Bool {
+        bundledURL(app) != nil || (backupURL(app) != nil && app.artworkURL == nil)
+    }
 
     static func fileExists(fileName: String?) -> Bool {
         guard let fileName, let dir = directory(for: fileName) else { return false }
@@ -131,6 +175,7 @@ enum IconStore {
         guard let dir = directory else { return }
         try? FileManager.default.removeItem(at: dir)
         imageCache.removeAllObjects()
+        unavailable.removeAllObjects()
     }
 
     static func cacheSizeBytes() -> Int64 {

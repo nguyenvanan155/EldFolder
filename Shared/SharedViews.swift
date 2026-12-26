@@ -21,9 +21,6 @@ struct AppIconView: View {
         return style?.design.pack?.tile(app)
     }
 
-    private var bundledIcon: UIImage? {
-        IconStore.bundledImage(app,useVideo:style?.iconAppearance == "dark")
-    }
 
     var body: some View {
         let radius = cornerStyle.radius(for: size)
@@ -41,8 +38,7 @@ struct AppIconView: View {
                     }.foregroundStyle(ink)
                     .overlay(RoundedRectangle(cornerRadius:radius).strokeBorder(ink.opacity(0.19)))
             } else if let image = variant?.photo.flatMap({ UIImage(data:$0) })
-                ?? bundledIcon
-                ?? IconStore.loadImage(fileName: app.iconFileName) {
+                ?? IconStore.original(app).image {
 
                 Image(uiImage: image)
                     .resizable()

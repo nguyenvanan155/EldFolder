@@ -10,6 +10,7 @@ if ! command -v xcodegen >/dev/null; then
 fi
 python3 scripts/generate-icon.py
 python3 scripts/fetch-icons.py
+sips -Z 256 EldFolder/Assets.xcassets/AppIcon.appiconset/icon-1024.png --out build-artwork/local.folderx.direct.png
 xcodegen generate
 tmp=$(mktemp -d)
 xcodebuild -project EldFolder.xcodeproj -scheme EldFolder -configuration Release \

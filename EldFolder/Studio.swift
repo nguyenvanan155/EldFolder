@@ -165,6 +165,7 @@ struct AppStudio: View {
                     }.buttonStyle(.plain)
                 }
             }.padding(.vertical,6)
+            LabeledContent("Nguồn icon gốc",value:IconStore.original(draft).source).font(.subheadline)
             PhotosPicker(selection:$photo,matching:.images) {
                 Label(dark ? "Chọn ảnh tối" : "Chọn ảnh sáng",systemImage:"photo")
             }
@@ -187,6 +188,9 @@ struct AppStudio: View {
                     Text("Bundle ID").font(.subheadline.bold())
                     TextField("com.example.app",text:Binding(get:{draft.bundleID ?? ""},set:{draft.bundleID = $0}))
                         .onChange(of:draft.bundleID) { bundleStatus = "" }
+                    if let match = IconStore.matchedStoreID(draft), match != bid, validBundle(match) {
+                        Button("Dùng ID trên App Store · \(match)") { draft.bundleID = match }.font(.caption)
+                    }
                     if let original = draft.custom?.storeID, original != bid {
                         Button("Khôi phục \(original)") { draft.bundleID = original }.font(.caption)
                     }
