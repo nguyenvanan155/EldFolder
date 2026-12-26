@@ -112,7 +112,7 @@ struct AppStoreSearchView: View {
             url.queryItems = [.init(name:id.isEmpty ? "term":"id",value:id.isEmpty ? value : id),
                               .init(name:"entity",value:"software"),.init(name:"country",value:region),.init(name:"limit",value:"30")]
             guard let endpoint = url.url else { throw URLError(.badURL) }
-            let (data,response) = try await URLSession.shared.data(from:URLRequest(url:endpoint,timeoutInterval:15))
+            let (data,response) = try await URLSession.shared.data(for:URLRequest(url:endpoint,timeoutInterval:15))
             try Task.checkCancellation()
             guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {throw URLError(.badServerResponse)}
             list = try JSONDecoder().decode(SearchPage.self,from:data).results
