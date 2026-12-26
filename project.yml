@@ -1,142 +1,53 @@
-name: EldFolder
+name: FolderX
 options:
-  bundleIdPrefix: site.eldrie
   deploymentTarget:
-    iOS: "26.0"
-  createIntermediateGroups: true
-
+    iOS: "27.0"
 settings:
   base:
-    SWIFT_VERSION: "5.9"
-    TARGETED_DEVICE_FAMILY: "1,2"
-    MARKETING_VERSION: "1.0"
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
     CURRENT_PROJECT_VERSION: "1"
-    CODE_SIGN_STYLE: Automatic
-
+    MARKETING_VERSION: "0.1"
+    CODE_SIGNING_ALLOWED: NO
 targets:
-  EldFolder:
+  FolderX:
     type: application
     platform: iOS
-    sources:
-      - EldFolder
-      - Shared
-    resources:
-      - path: Shared/BundledIcons
-        type: folder
-        buildPhase: resources
-    dependencies:
-      - target: EldFolderWidget
-        embed: true
+    sources: [Host]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.folderx.direct
     info:
-      path: EldFolder/Info.plist
+      path: Host/Info.plist
       properties:
-        CFBundleDisplayName: EldFolder
-        CFBundleLocalizations: [en, vi]
+        CFBundleDisplayName: FolderX
         UILaunchScreen: {}
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: false
-        UISupportedInterfaceOrientations:
-          - UIInterfaceOrientationPortrait
-        # Scheme riêng để widget mở app chính (trạng thái trống)
-        CFBundleURLTypes:
-          - CFBundleURLName: site.eldrie.eldfolder
-            CFBundleURLSchemes: [eldfolder]
-        # iOS giới hạn TỐI ĐA 50 scheme cho canOpenURL.
-        # Đây là 50 app đầu Catalog.json (xếp theo độ phổ biến);
-        # app ngoài danh sách này hiện trạng thái "Không rõ" khi quét.
-        LSApplicationQueriesSchemes:
-          - fb
-          - fb-messenger
-          - instagram
-          - snssdk1233
-          - youtube
-          - zalo
-          - tg
-          - whatsapp
-          - shopee
-          - spotify
-          - googlegmail
-          - comgooglemaps
-          - googlechrome
-          - chatgpt
-          - barcelona
-          - twitter
-          - snapchat
-          - discord
-          - nflx
-          - capcut
-          - grab
-          - momo
-          - lazada
-          - googledrive
-          - googlephotos
-          - ms-outlook
-          - msteams
-          - zoomus
-          - notion
-          - canva
-          - pinterest
-          - reddit
-          - linkedin
-          - twitch
-          - amazon
-          - paypal
-          - airbnb
-          - booking
-          - uber
-          - duolingo
-          - github
-          - claude
-          - googlegemini
-          - viber
-          - sgnl
-          - line
-          - weixin
-          - soundcloud
-          - shazam
-          - roblox
-    entitlements:
-      path: EldFolder/EldFolder.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.site.eldrie.eldfolder
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: site.eldrie.eldfolder
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-
-  EldFolderWidget:
+          UISceneConfigurations: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    dependencies:
+      - target: FolderXWidget
+        embed: true
+        codeSign: false
+  FolderXWidget:
     type: app-extension
     platform: iOS
-    sources:
-      - EldFolderWidget
-      - Shared
-    resources:
-      - path: Shared/BundledIcons
-        type: folder
-        buildPhase: resources
-    info:
-      path: EldFolderWidget/Info.plist
-      properties:
-        CFBundleDisplayName: EldFolder
-        CFBundleLocalizations: [en, vi]
-        NSExtension:
-          NSExtensionPointIdentifier: com.apple.widgetkit-extension
-    entitlements:
-      path: EldFolderWidget/EldFolderWidget.entitlements
-      properties:
-        com.apple.security.application-groups:
-          - group.site.eldrie.eldfolder
+    sources: [Widget]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: site.eldrie.eldfolder.widget
-        SKIP_INSTALL: "YES"
-
+        PRODUCT_BUNDLE_IDENTIFIER: local.folderx.direct.widget
+        APPLICATION_EXTENSION_API_ONLY: YES
+        SKIP_INSTALL: YES
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: FolderX Direct
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
 schemes:
-  EldFolder:
+  FolderX:
     build:
       targets:
-        EldFolder: all
-    archive:
-      config: Release
+        FolderX: all
+        FolderXWidget: all

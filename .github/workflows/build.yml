@@ -1,0 +1,23 @@
+name: FolderX unsigned
+on:
+  push:
+    branches: [test/direct-ios27]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: xcode-27
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Compile app and embedded widget
+        run: bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FolderX-unsigned
+          path: FolderX-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 5

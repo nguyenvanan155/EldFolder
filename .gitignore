@@ -1,0 +1,11 @@
+*.p12
+*.pfx
+*.cer
+*.pem
+*.key
+*.mobileprovision
+*.provisionprofile
+*.ipa
+*.xcodeproj/
+**/Info.plist
+.env*
