@@ -11,18 +11,22 @@ struct FolderEditorView: View {
     @State private var help = false
     @State private var light = false
     @State private var more = false
+    @State private var studio: AppItem?
+    @State private var layout = false
+    @State private var quick = false
+    @State private var tooLong = false
     @Namespace private var motion
     @Environment(\.dismiss) private var close
     @Environment(\.accessibilityReduceMotion) private var reduced
-    private var cols: Int { size == 0 ? 3 : 6 }
-    private var rows: Int { size == 2 ? 6 : 3 }
+    private var cols: Int { folder.style.design.grid(size).columns }
+    private var rows: Int { folder.style.design.grid(size).rows }
     private var capacity: Int { cols * rows }
-    private var side: CGFloat { size == 2 ? 32 : 43 }
+    private var side: CGFloat { min(48, min(284 / CGFloat(cols), 232 / CGFloat(rows)) - 5) }
     private var animation: Animation? { reduced ? nil : .spring(duration:0.36,bounce:0.19) }
     private func key(_ item: AppItem) -> String { (item.bundleID ?? item.name) + "|" + item.urlScheme }
     private var catalog: [AppItem] {
         var seen = Set<String>()
-        return (library + folder.apps).filter {
+        return (folder.apps + library).filter {
             !$0.isSpacer && seen.insert(key($0)).inserted && (query.isEmpty || $0.name.localizedCaseInsensitiveContains(query))
         }
     }
@@ -36,13 +40,20 @@ struct FolderEditorView: View {
                     Text("Lớn").tag(2)
                 }.pickerStyle(.segmented)
             }.padding(.horizontal)
+            HStack {
+                Button { layout = true } label: {
+                    Label("Lưới \(rows)×\(cols) • Nền",systemImage:"slider.horizontal.3")
+                }
+                Spacer()
+                Button { quick = true } label: { Label("AI App List",systemImage:"text.viewfinder") }
+            }.padding(.horizontal).font(.subheadline.bold())
             preview
             if folder.apps.count > capacity {
                 Button("+\(folder.apps.count-capacity+1) trong mục …") { more = true }.font(.caption)
             }
             HStack {
                 Button {
-                    guard let code = FolderCode.encode(folder) else { return }
+                    guard let code = FolderCode.encode(folder) else { tooLong = true; return }
                     UIPasteboard.general.setItems([["public.utf8-plain-text":code]],options:[.localOnly:true,.expirationDate:Date().addingTimeInterval(900)])
                     copied = true
                     Haptics.tap()
@@ -64,7 +75,7 @@ struct FolderEditorView: View {
             }.padding(10).background(.quaternary,in:RoundedRectangle(cornerRadius:13)).padding(.horizontal,12)
             ScrollView {
                 LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:5),count:6),spacing:11) {
-                    ForEach(catalog) { item in tile(item) }
+                    ForEach(catalog,id: \.launchKey) { item in tile(item) }
                 }.padding(.horizontal,12).padding(.top,4)
             }.scrollDismissesKeyboard(.immediately)
         }
@@ -73,6 +84,20 @@ struct FolderEditorView: View {
             ToolbarItemGroup(placement:.topBarTrailing) {
                 NavigationLink { FolderOptions(folder:$folder) } label: { Image(systemName:"folder.badge.gearshape") }
                 Button("Lưu") { close() }.fontWeight(.semibold)
+            }
+        }
+        .alert("Mã quá dài",isPresented:$tooLong) { Button("OK") {} } message: { Text("Hãy giảm số ảnh riêng hoặc dùng bộ icon.") }
+        .sheet(isPresented:$layout) { LayoutStudio(folder:$folder,size:$size) }
+        .sheet(isPresented:$quick) {
+            QuickList(library:library,existing:folder.apps) { items in
+                for item in items where !folder.apps.contains(where:{key($0) == key(item)}) { toggle(item) }
+            }
+        }
+        .sheet(item:$studio) { source in
+            AppStudio(draft:source) { value in
+                if let i = folder.apps.firstIndex(where:{key($0) == key(source)}) {
+                    folder.apps[i] = value
+                } else if !folder.apps.contains(where:{key($0) == key(value)}) { toggle(value) }
             }
         }
         .sheet(isPresented:$help) { WidgetHelp() }
@@ -115,9 +140,12 @@ struct FolderEditorView: View {
             } else if folder.apps.indices.contains(i) && !folder.apps[i].isSpacer {
                 let item = folder.apps[i]
                 Button { toggle(item) } label: {
-                    AppIconView(app:item,size:side*folder.style.iconScale,cornerStyle:folder.style.cornerStyle)
+                    AppIconView(app:item,size:side*folder.style.iconScale,cornerStyle:folder.style.cornerStyle,style:folder.style)
                         .matchedGeometryEffect(id:key(item),in:motion,properties:.frame,isSource:true)
-                }.buttonStyle(PressTile()).transition(.scale(scale:0.65).combined(with:.opacity))
+                }.buttonStyle(PressTile())
+        .contextMenu { Button(selected ? "Sửa ứng dụng" : "Sửa rồi thêm",systemImage:"pencil") { studio = item } }
+                .contextMenu { Button("Sửa ứng dụng",systemImage:"pencil") { studio = item } }
+                .transition(.scale(scale:0.65).combined(with:.opacity))
             }
         }.frame(width:side,height:side)
     }
@@ -138,8 +166,11 @@ struct FolderEditorView: View {
                 Text(item.name).font(.system(size:10)).lineLimit(1).minimumScaleFactor(0.8)
             }
         }.buttonStyle(PressTile())
+        .contextMenu { Button(selected ? "Sửa ứng dụng" : "Sửa rồi thêm",systemImage:"pencil") { studio = item } }
     }
     private func toggle(_ item: AppItem) {
+        var item = item
+        if folder.apps.contains(where: { $0.id == item.id && key($0) != key(item) }) { item.id = UUID().uuidString }
         Haptics.tap()
         withAnimation(animation) {
             if let i = folder.apps.firstIndex(where:{key($0)==key(item)}) { folder.apps.remove(at:i) }

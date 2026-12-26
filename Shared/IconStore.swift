@@ -31,7 +31,7 @@ enum IconStore {
     private static let imageCache = NSCache<NSString, UIImage>()
 
     static func bundledURL(_ app: AppItem) -> URL? {
-        guard let bid = app.bundleID, !bid.contains("/") else { return nil }
+        guard let bid = app.artID, !bid.contains("/") else { return nil }
         return Bundle.main.url(forResource: bid, withExtension: "jpg", subdirectory: "BundledIcons")
             ?? Bundle.main.url(forResource: bid, withExtension: "png", subdirectory: "BundledIcons")
     }
@@ -122,7 +122,7 @@ enum IconStore {
     // MARK: Tải icon
 
     private static func failureKey(for app: AppItem) -> String {
-        "iconFetchFailed.\(app.bundleID ?? app.id)"
+        "iconFetchFailed.\(app.artID ?? app.id)"
     }
 
     /// Tải icon cho một app: ưu tiên artworkURL sẵn có, sau đó tra
@@ -141,7 +141,7 @@ enum IconStore {
 
         var artwork: String? = app.artworkURL
         if artwork == nil {
-            artwork = await lookupArtwork(bundleID: app.bundleID, trackID: app.trackID)
+            artwork = await lookupArtwork(bundleID: app.artID, trackID: app.trackID)
         }
         guard let artwork, let url = URL(string: artwork),
               let (data, response) = try? await URLSession.shared.data(from: url),

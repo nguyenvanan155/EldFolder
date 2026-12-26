@@ -19,6 +19,7 @@ struct ContentView: View {
     @State private var search = ""
     @State private var store = false
     @State private var adding = false
+    @State private var studio: AppItem?
     @State private var picked: AppItem?
     @State private var library: [AppItem] = {
         if let d = UserDefaults.standard.data(forKey:"library"), let a = try? JSONDecoder().decode([AppItem].self,from:d) { return a }
@@ -160,6 +161,7 @@ struct ContentView: View {
                             Image(systemName:"plus.circle")
                         }
                     }
+                    .swipeActions(edge:.leading) { Button("Sửa",systemImage:"pencil") { studio = item }.tint(.blue) }
                     .swipeActions {
                         Button("Bỏ",role:.destructive) { library.removeAll {$0.id == item.id} }
                     }
@@ -180,7 +182,23 @@ struct ContentView: View {
                     adding = false
                 }
             }
+            .sheet(item:$studio) { old in
+                AppStudio(draft:old) { changed in
+                    if let i = library.firstIndex(where:{$0.id == old.id}) { library[i] = changed }
+                    for i in folders.indices {
+                        for j in folders[i].apps.indices where folders[i].apps[j].sameApp(as:old) {
+                            var replacement = changed
+                            replacement.id = folders[i].apps[j].id
+                            if changed.openingMethod == old.openingMethod { replacement.openingMethod = folders[i].apps[j].openingMethod }
+                            if changed.custom?.light == old.custom?.light { replacement.custom?.light = folders[i].apps[j].custom?.light }
+                            if changed.custom?.dark == old.custom?.dark { replacement.custom?.dark = folders[i].apps[j].custom?.dark }
+                            folders[i].apps[j] = replacement
+                        }
+                    }
+                }
+            }
             .confirmationDialog("Thêm vào thư mục",isPresented:Binding(get:{picked != nil},set:{if !$0 {picked = nil}}),titleVisibility:.visible,presenting:picked) { item in
+                Button("Sửa ứng dụng trong thư viện và thư mục") { studio = item }
                 ForEach(folders) { f in
                     Button(f.name) {
                         if let i = folders.firstIndex(where: {$0.id == f.id}), !folders[i].apps.contains(where: {$0.sameApp(as:item)}) {
@@ -211,7 +229,7 @@ struct WidgetHelp: View {
             List {
                 Section("FolderX • Thư mục") {
                     Text("Trong màn hình sửa, nhấn Sao chép mã tiện ích. Thêm FolderX • Thư mục trên màn hình chính, nhấn giữ → Sửa tiện ích → dán vào Mã thư mục. Dán lại khi đổi nội dung.")
-                    Text("Mã có thể chứa liên kết cá nhân. Chỉ lưu trong bộ nhớ tạm trên máy 15 phút. Tối đa 49 vị trí, ô … mở phần còn lại.")
+                    Text("Nhấn giữ icon trong thư mục để sửa. Mã có thể chứa ảnh và liên kết cá nhân. Chỉ lưu trong bộ nhớ tạm trên máy 15 phút. Tối đa 49 vị trí, ô … mở phần còn lại.")
                     Text("Với ứng dụng có Bundle ID, chế độ tự động sẽ thử mở từ widget trước. Không tự chuyển sang Safari khi bị từ chối.")
                 }
                 Section("FolderX • Bundle ID") {

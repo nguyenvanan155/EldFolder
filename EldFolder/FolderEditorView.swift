@@ -3,6 +3,8 @@ import UIKit
 
 struct FolderOptions: View {
     @Binding var folder: Folder
+    @State private var studio: AppItem?
+    @State private var tooLong = false
     @State private var showingAddApps = false
     @State private var launchFailed = false
     @State private var iconTask: Task<Void, Never>?
@@ -42,7 +44,7 @@ struct FolderOptions: View {
                     Label("Thêm ứng dụng", systemImage: "plus.circle.fill")
                 }
                 Button {
-                    guard let code = FolderCode.encode(folder) else { return }
+                    guard let code = FolderCode.encode(folder) else { tooLong = true; return }
                     UIPasteboard.general.setItems([["public.utf8-plain-text":code]], options: [.localOnly:true, .expirationDate:Date().addingTimeInterval(900)])
                     Haptics.tap()
                     withAnimation { copied = true }
@@ -66,11 +68,11 @@ struct FolderOptions: View {
                 }
                 ForEach(folder.apps) { app in
                     Button {
-                        testLaunch(app)
+                        studio = app
                     } label: {
                         HStack(spacing: 12) {
                             AppIconView(app: app, size: 40,
-                                        cornerStyle: folder.style.cornerStyle)
+                                        cornerStyle: folder.style.cornerStyle,style:folder.style)
                             VStack(alignment: .leading) {
                                 Text(app.name).foregroundStyle(.primary)
                                 Text(app.urlScheme.isEmpty
@@ -81,7 +83,7 @@ struct FolderOptions: View {
                                     .lineLimit(1)
                             }
                             Spacer()
-                            Image(systemName: "arrow.up.forward.app")
+                            Image(systemName: "pencil")
                                 .foregroundStyle(.secondary)
                         }
                     }
@@ -116,6 +118,12 @@ struct FolderOptions: View {
         .onChange(of: folder) { copied = false }
         .navigationTitle(folder.name)
         .toolbar { EditButton() }
+        .alert("Mã quá dài, hãy giảm số ảnh riêng.",isPresented:$tooLong) { Button("OK") {} }
+        .sheet(item:$studio) { source in
+            AppStudio(draft:source) { item in
+                if let i = folder.apps.firstIndex(where:{$0.id == source.id}) { folder.apps[i] = item }
+            }
+        }
         .sheet(isPresented: $more) { ExpandedFolder(folder: folder) }
         .sheet(isPresented: $showingAddApps) {
             AddAppsView { newApps in
@@ -135,10 +143,11 @@ struct FolderOptions: View {
     }
 
     private var previewGrid: some View {
-        let columns = [3, 6, 6, 4][previewSize]
-        let capacity = [9, 18, 36, 8][previewSize]
+        let grid = folder.style.design.grid(previewSize)
+        let columns = previewSize == 3 ? 4 : grid.columns
+        let capacity = previewSize == 3 ? 8 : grid.rows * columns
         let shown = Array(folder.apps.prefix(capacity))
-        let side: CGFloat = [55,36,36,42][previewSize] * folder.style.iconScale
+        let side: CGFloat = min(55,246/CGFloat(columns)) * folder.style.iconScale
         return LazyVGrid(
             columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: columns),
             spacing: 6
@@ -153,7 +162,7 @@ struct FolderOptions: View {
                                 Image(systemName: "ellipsis").frame(width: side, height: side).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 10))
                             } else {
                             AppIconView(app: app, size: side,
-                                        cornerStyle: folder.style.cornerStyle)
+                                        cornerStyle: folder.style.cornerStyle,style:folder.style)
                             }
                             if folder.style.showNames {
                                 Text(app.name).font(.caption2).lineLimit(1)
@@ -166,13 +175,7 @@ struct FolderOptions: View {
         }
         .padding(8)
         .background {
-            Group {
-                switch folder.style.backgroundStyle {
-                case .gradient: folder.style.gradient
-                case .solid: folder.style.color1
-                case .transparent: Color.secondary.opacity(folder.style.frostedTransparent ? 0.23 : 0.09)
-                }
-            }.opacity(folder.style.opacity).clipShape(RoundedRectangle(cornerRadius: 22))
+            Panel(style:folder.style).clipShape(RoundedRectangle(cornerRadius: 22))
         }
     }
 
@@ -223,6 +226,10 @@ struct FolderOptions: View {
     /// đã khai báo), thất bại mới chuyển sang trang App Store.
     private func testLaunch(_ app: AppItem) {
         Haptics.tap()
+        if let id = app.bundleID, useBundle(id,method:app.openingMethod) {
+            launchFailed = FXRequestLaunch(id) != 1
+            return
+        }
         let storeURL = app.appStoreURL.flatMap(URL.init(string:))
         if app.hasValidScheme,
            let url = URL(string: AppItem.normalizedScheme(app.urlScheme)) {

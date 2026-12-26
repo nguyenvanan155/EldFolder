@@ -21,6 +21,7 @@ struct AppStoreSearchView: View {
     var seed: String = ""
     let onAdd: ([AppItem])->Void
     @Environment(\.dismiss) private var dismiss
+    @State private var studio: AppItem?
     @State private var term = ""
     @State private var list: [StoreRow] = []
     @State private var loading = false
@@ -57,6 +58,9 @@ struct AppStoreSearchView: View {
                             }
                         }
                         Spacer(minLength:0)
+                        Button { studio = result.item } label: { Image(systemName:"pencil.circle").font(.title2) }
+                            .buttonStyle(.borderless).accessibilityLabel("Sửa rồi thêm")
+
                         Button {
                             let item = result.item
                             onAdd([item])
@@ -89,6 +93,9 @@ struct AppStoreSearchView: View {
                         }
                     }
                 }
+            }
+            .sheet(item:$studio) { source in
+                AppStudio(draft:source) { item in onAdd([item]) }
             }
             .onAppear { if term.isEmpty { term = seed } }
             .task(id:requestID) { await search() }

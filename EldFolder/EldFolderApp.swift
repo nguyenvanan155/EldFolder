@@ -23,7 +23,7 @@ struct MiniGrid: View {
                     ForEach(0..<3, id: \.self) { col in
                         let i = row * 3 + col
                         if folder.apps.indices.contains(i), !folder.apps[i].isSpacer {
-                            AppIconView(app: folder.apps[i], size: size, cornerStyle: folder.style.cornerStyle)
+                            AppIconView(app: folder.apps[i], size: size, cornerStyle: folder.style.cornerStyle,style:folder.style)
                         } else {
                             RoundedRectangle(cornerRadius: size * 0.25).fill(.secondary.opacity(0.14))
                                 .frame(width: size, height: size)
@@ -57,12 +57,16 @@ struct ExpandedFolder: View {
                         ForEach(Array(folder.apps.enumerated()), id: \.element.id) { i, app in
                             if app.isSpacer { Color.clear } else {
                                 Button {
+                                    if let id = app.bundleID, useBundle(id,method:app.openingMethod) {
+                                        failed = FXRequestLaunch(id) != 1
+                                        return
+                                    }
                                     let url = app.hasValidScheme ? URL(string: AppItem.normalizedScheme(app.urlScheme)) : app.url
                                     guard let url else { failed = true; return }
                                     UIApplication.shared.open(url) { ok in failed = !ok }
                                 } label: {
                                     VStack {
-                                        AppIconView(app: app, size: 54, cornerStyle: folder.style.cornerStyle)
+                                        AppIconView(app: app, size: 54, cornerStyle: folder.style.cornerStyle,style:folder.style)
                                         Text(app.name).font(.caption).lineLimit(1)
                                     }
                                 }

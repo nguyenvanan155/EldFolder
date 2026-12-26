@@ -240,6 +240,7 @@ struct ManualAddView: View {
                             name: name.trimmingCharacters(in: .whitespaces),
                             urlScheme: finalScheme, bundleID: itemType == 0 && !bid.isEmpty ? bid : nil)
                         if let iconImage {
+                            if let jpeg = iconImage.widgetJPEG() { item.custom = CustomIcons(light:IconVariant(photo:jpeg)) }
                             let fileName = "app-\(item.id).png"
                             if IconStore.save(image: iconImage,
                                               fileName: fileName) != nil {

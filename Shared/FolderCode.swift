@@ -14,26 +14,33 @@ struct FolderCode: Codable {
         var extras = [AppItem]()
         let ids = folder.apps.prefix(49).map { item -> Int in
             if item.isSpacer { return 0 }
-            if let i = AppCatalog.all.firstIndex(where: {
+            if item.custom == nil, let i = AppCatalog.all.firstIndex(where: {
                 $0.urlScheme == item.urlScheme && $0.name == item.name && $0.bundleID == item.bundleID
             }) { return i + 1 }
             extras.append(item)
             return -extras.count
         }
+        var style = folder.style
+        let idsUsed = Set(folder.apps.prefix(49).compactMap(\.artID))
+        if var pack = style.design.pack {
+            pack.symbols = pack.symbols.filter { idsUsed.contains($0.key) }
+            style.design.pack = pack
+        }
         var value = Self(id: folder.id, apps: ids, overflow: folder.apps.count > 49, extras: extras,
-                         style: folder.style == FolderStyle() ? nil : folder.style)
+                         style: style == FolderStyle() ? nil : style)
         for (i, app) in folder.apps.prefix(49).enumerated() where app.openingMethod != .auto {
             if value.methods == nil { value.methods = [:] }
             value.methods?[String(i)] = app.openingMethod
         }
         guard let bytes = try? JSONEncoder().encode(value),
               let packed = try? (bytes as NSData).compressed(using: .zlib) else { return nil }
-        return "FX2-" + (packed as Data).base64EncodedString()
+        let result = "FX2-" + (packed as Data).base64EncodedString()
+        return result.count <= 96000 && bytes.count < 200000 ? result : nil
     }
 
     static func decode(_ raw: String) -> Folder? {
         let code = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard code.hasPrefix("FX2-"), code.count <= 10000,
+        guard code.hasPrefix("FX2-"), code.count <= 96000,
               let bytes = Data(base64Encoded: String(code.dropFirst(4))),
               let data = try? (bytes as NSData).decompressed(using: .zlib),
               data.length < 200000, let value = try? JSONDecoder().decode(Self.self, from: data as Data),

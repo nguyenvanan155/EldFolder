@@ -179,12 +179,14 @@ struct FolderWidgetView: View {
     var body: some View {
         GeometryReader { geo in
             let isAccessory = family == .accessoryRectangular || family == .accessoryCircular
+            let familyIndex = family == .systemSmall ? 0 : family == .systemMedium ? 1 : 2
+            let layout = entry.folder.style.design.grid(familyIndex,fallback:entry.gridSize)
             let columns = entry.customColumns > 0 && !isAccessory
                 ? min(max(entry.customColumns, 1), 7)
-                : entry.gridSize.columns(for: family)
+                : (isAccessory || !entry.actions.isEmpty ? entry.gridSize.columns(for:family) : layout.columns)
             let rows = entry.customRows > 0 && !isAccessory
                 ? min(max(entry.customRows, 1), 7)
-                : entry.gridSize.rows(for: family)
+                : (isAccessory || !entry.actions.isEmpty ? entry.gridSize.rows(for:family) : layout.rows)
             let spacing: CGFloat = isAccessory ? 3 : 6
             let inset: CGFloat = isAccessory ? 4 : 20 // lề hai phía, vì đã tắt content margins
             let cell = min(
@@ -225,20 +227,13 @@ struct FolderWidgetView: View {
                 Spacer(minLength: 0)
             }
             .frame(width: geo.size.width, height: geo.size.height)
-            .background {
-                if entry.folder.style.backgroundStyle == .transparent
-                    && family != .accessoryRectangular
-                    && family != .accessoryCircular {
-                    // Liquid Glass trong suốt: đồng bộ hình nền phía sau
-                    Color.clear
-                        .glassEffect(.clear, in: RoundedRectangle(cornerRadius: 24))
-                }
-            }
         }
         .containerBackground(for: .widget) {
             let style = entry.folder.style
             if family == .accessoryRectangular || family == .accessoryCircular {
                 Color.clear
+            } else if style.design.glass {
+                GlassPanel(design:style.design).opacity(style.opacity)
             } else if style.backgroundStyle == .transparent || style.transparent {
                 if style.frostedTransparent {
                     Color.white.opacity(0.18 * style.opacity)
@@ -275,7 +270,7 @@ struct FolderWidgetView: View {
         let iconSize = size * entry.folder.style.iconScale * (showName ? 0.78 : 1)
         let icon = VStack(spacing: 1) {
             AppIconView(app: app, size: iconSize,
-                        cornerStyle: entry.folder.style.cornerStyle)
+                        cornerStyle: entry.folder.style.cornerStyle, style:entry.folder.style)
             if showName {
                 Text(app.name)
                     .font(.system(size: max(7, size * 0.16)))

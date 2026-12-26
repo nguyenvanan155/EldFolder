@@ -111,6 +111,7 @@ struct FolderStyleEditorView: View {
                     Slider(value: $folder.style.iconScale, in: 0.7...1.0, step: 0.05)
                 }
                 Toggle("style.showNames", isOn: $folder.style.showNames)
+                Toggle("Liquid Glass", isOn:$folder.style.design.glass)
                 if folder.style.backgroundStyle == .transparent {
                     Picker("style.transparentMode", selection: $folder.style.frostedTransparent) {
                         Text("style.transparentFull").tag(false)

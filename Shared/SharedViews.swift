@@ -9,6 +9,18 @@ struct AppIconView: View {
     var size: CGFloat = 44
     var cornerStyle: CornerStyle = .rounded
 
+    var style: FolderStyle? = nil
+    @Environment(\.colorScheme) private var scheme
+    private var variant: IconVariant? {
+        let mode = style?.iconAppearance ?? "default"
+        let dark = mode == "dark" || (mode == "default" && scheme == .dark)
+        return dark ? app.custom?.dark ?? app.custom?.light : app.custom?.light
+    }
+    private var tile: PackTile? {
+        if let variant { return variant.tile }
+        return style?.design.pack?.tile(app)
+    }
+
     private var bundledIcon: UIImage? {
         guard let url = IconStore.bundledURL(app) else { return nil }
         return UIImage(contentsOfFile: url.path)
@@ -17,7 +29,20 @@ struct AppIconView: View {
     var body: some View {
         let radius = cornerStyle.radius(for: size)
         Group {
-            if let image = IconStore.loadImage(fileName: app.iconFileName)
+            if let tile {
+                let ink = Color(hex:tile.ink)
+                RoundedRectangle(cornerRadius:radius)
+                    .fill(Color(hex:tile.color).gradient)
+                    .overlay {
+                        if !tile.symbol.isEmpty, UIImage(systemName:tile.symbol) != nil {
+                            Image(systemName:tile.symbol).font(.system(size:size*0.46,weight:.medium))
+                        } else {
+                            Text(app.initial).font(.system(size:size*0.5,weight:.bold,design:.rounded))
+                        }
+                    }.foregroundStyle(ink)
+                    .overlay(RoundedRectangle(cornerRadius:radius).strokeBorder(ink.opacity(0.19)))
+            } else if let image = variant?.photo.flatMap({ UIImage(data:$0) })
+                ?? IconStore.loadImage(fileName: app.iconFileName)
                 ?? bundledIcon {
 
                 Image(uiImage: image)

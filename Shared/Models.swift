@@ -86,6 +86,7 @@ enum CornerStyle: String, Codable, CaseIterable {
 }
 
 struct FolderStyle: Codable, Hashable {
+    var design = WidgetDesign()
     var iconKind: FolderIconKind = .sfSymbol
     var symbolName: String = "square.grid.3x3.fill"
     var emoji: String = "📁"
@@ -119,13 +120,14 @@ struct FolderStyle: Codable, Hashable {
     init() {}
 
     private enum CodingKeys: String, CodingKey {
-        case iconKind, symbolName, emoji, colorHex1, colorHex2
+        case design, iconKind, symbolName, emoji, colorHex1, colorHex2
         case customImageFileName, cornerStyle, transparent
         case backgroundStyle, iconScale, showNames, brightness, opacity, darkenInDarkMode, frostedTransparent, iconAppearance
     }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        design = try c.decodeIfPresent(WidgetDesign.self, forKey: .design) ?? WidgetDesign()
         iconKind = (try? c.decodeIfPresent(FolderIconKind.self, forKey: .iconKind)) ?? .sfSymbol
         symbolName = try c.decodeIfPresent(String.self, forKey: .symbolName) ?? "square.grid.3x3.fill"
         emoji = try c.decodeIfPresent(String.self, forKey: .emoji) ?? "📁"
@@ -164,6 +166,8 @@ struct AppItem: Codable, Identifiable, Hashable {
     var symbol: String
     var colorHex: String
     /// Ô trống giữ chỗ trong lưới widget.
+    var custom: CustomIcons?
+    var artID: String? { custom?.storeID ?? bundleID }
     var isSpacer: Bool = false
 
     init(id: String = UUID().uuidString,
@@ -226,7 +230,7 @@ struct AppItem: Codable, Identifiable, Hashable {
 
     private enum CodingKeys: String, CodingKey {
         case id, name, urlScheme, urlString, bundleID, trackID, appStoreURL
-        case iconFileName, artworkURL, symbol, colorHex, isSpacer, openingMethod
+        case custom, iconFileName, artworkURL, symbol, colorHex, isSpacer, openingMethod
     }
 
     init(from decoder: Decoder) throws {
@@ -244,6 +248,7 @@ struct AppItem: Codable, Identifiable, Hashable {
         symbol = try c.decodeIfPresent(String.self, forKey: .symbol) ?? ""
         colorHex = try c.decodeIfPresent(String.self, forKey: .colorHex) ?? "#5B5BD6"
         openingMethod = try c.decodeIfPresent(OpeningMethod.self, forKey: .openingMethod) ?? .auto
+        custom = try c.decodeIfPresent(CustomIcons.self, forKey: .custom)
         isSpacer = try c.decodeIfPresent(Bool.self, forKey: .isSpacer) ?? false
     }
 
@@ -260,6 +265,7 @@ struct AppItem: Codable, Identifiable, Hashable {
         try c.encode(symbol, forKey: .symbol)
         try c.encode(colorHex, forKey: .colorHex)
         if openingMethod != .auto { try c.encode(openingMethod, forKey:.openingMethod) }
+        try c.encodeIfPresent(custom, forKey: .custom)
         try c.encode(isSpacer, forKey: .isSpacer)
     }
 }
