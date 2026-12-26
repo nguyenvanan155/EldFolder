@@ -11,6 +11,7 @@ enum GridSize: String, Codable, CaseIterable, Identifiable {
     case threeByThree = "3x3"
     case fourByFour = "4x4"
     case threeBySeven = "3x7"
+    case sixBySix = "6x6"
 
     var id: String { rawValue }
 
@@ -20,6 +21,7 @@ enum GridSize: String, Codable, CaseIterable, Identifiable {
         case .auto: raw = family == .systemSmall ? 3 : 6
         case .twoByTwo: raw = 2
         case .threeByThree, .threeBySeven: raw = 3
+        case .sixBySix: raw = 6
         case .fourByFour: raw = 4
         }
         // Widget nhỏ tối đa 3 cột để ô còn bấm được;
@@ -44,6 +46,7 @@ enum GridSize: String, Codable, CaseIterable, Identifiable {
         case .threeByThree: raw = 3
         case .fourByFour: raw = 4
         case .threeBySeven: raw = 7
+        case .sixBySix: raw = 6
         }
         // 3x7 chỉ hợp widget lớn; nhỏ/vừa bị kẹp số hàng
         switch family {
@@ -225,6 +228,36 @@ struct AppItem: Codable, Identifiable, Hashable {
         "chatgpt": "https://chatgpt.com/",
         "shopee": "https://shopee.vn/",
         "zalo": "https://zalo.me/",
+        "linkedin": "https://www.linkedin.com/",
+        "pinterest": "https://www.pinterest.com/",
+        "reddit": "https://www.reddit.com/",
+        "twitch": "https://www.twitch.tv/",
+        "netflix": "https://www.netflix.com/",
+        "zoomus": "https://zoom.us/",
+        "ms-outlook": "https://outlook.live.com/",
+        "googledrive": "https://drive.google.com/",
+        "googlephotos": "https://photos.google.com/",
+        "youtube-music": "https://music.youtube.com/",
+        "lazada": "https://www.lazada.vn/",
+        "tiki": "https://tiki.vn/",
+        "grab": "https://www.grab.com/vn/",
+        "be": "https://be.com.vn/",
+        "momo": "https://momo.vn/",
+        "zalopay": "https://zalopay.vn/",
+        "vnpay": "https://vnpay.vn/",
+        "notion": "https://www.notion.so/",
+        "figma": "https://www.figma.com/",
+        "canva": "https://www.canva.com/",
+        "dropbox": "https://www.dropbox.com/",
+        "evernote": "https://www.evernote.com/",
+        "trello": "https://trello.com/",
+        "slack": "https://slack.com/",
+        "viber": "https://www.viber.com/",
+        "skype": "https://www.skype.com/",
+        "weixin": "https://www.wechat.com/",
+        "kakaotalk": "https://www.kakaocorp.com/",
+        "line": "https://line.me/",
+        "signal": "https://signal.org/",
     ]
 
     var url: URL? {

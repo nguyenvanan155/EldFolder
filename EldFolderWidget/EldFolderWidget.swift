@@ -47,7 +47,7 @@ struct FolderQuery: EntityQuery {
 }
 
 enum GridSizeOption: String, AppEnum {
-    case auto, twoByTwo, threeByThree, fourByFour, threeBySeven
+    case auto, twoByTwo, threeByThree, fourByFour, threeBySeven, sixBySix
 
     static var typeDisplayRepresentation: TypeDisplayRepresentation = "widget.gridSize"
     static var caseDisplayRepresentations: [GridSizeOption: DisplayRepresentation] = [
@@ -56,6 +56,7 @@ enum GridSizeOption: String, AppEnum {
         .threeByThree: "3×3",
         .fourByFour: "4×4",
         .threeBySeven: "3×7",
+        .sixBySix: "6×6",
     ]
 
     var gridSize: GridSize {
@@ -65,6 +66,7 @@ enum GridSizeOption: String, AppEnum {
         case .threeByThree: return .threeByThree
         case .fourByFour: return .fourByFour
         case .threeBySeven: return .threeBySeven
+        case .sixBySix: return .sixBySix
         }
     }
 }

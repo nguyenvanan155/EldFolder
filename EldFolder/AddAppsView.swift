@@ -56,7 +56,7 @@ struct InstalledScanView: View {
 
     private var filtered: [CatalogEntry] {
         let base = search.isEmpty ? AppCatalog.all
-            : AppCatalog.all.filter { $0.name.localizedCaseInsensitiveContains(search) }
+            : AppCatalog.all.filter { $0.name.localizedCaseInsensitiveContains(search) || ($0.bundleID?.localizedCaseInsensitiveContains(search) ?? false) || $0.urlScheme.localizedCaseInsensitiveContains(search) }
         // App đã cài lên đầu
         return base.sorted {
             (states[$0.id] == .installed ? 0 : 1) < (states[$1.id] == .installed ? 0 : 1)
