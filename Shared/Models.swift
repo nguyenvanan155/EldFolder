@@ -113,7 +113,7 @@ struct FolderStyle: Codable, Hashable {
     var color2: Color { Color(hex: colorHex2) }
     var gradient: LinearGradient {
         LinearGradient(colors: [color1, color2],
-                       startPoint: .topLeading, endPoint: .bottomTrailing)
+                       startPoint: .top, endPoint: .bottom)
     }
 
     init() {}

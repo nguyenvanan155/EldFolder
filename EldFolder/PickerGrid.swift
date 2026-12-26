@@ -1,0 +1,144 @@
+import SwiftUI
+
+struct FolderEditorView: View {
+    @Binding var folder: Folder
+    let library: [AppItem]
+    @State private var query = ""
+    @State private var size = 0
+    @State private var copied = false
+    @State private var adding = false
+    @State private var help = false
+    @State private var light = false
+    @State private var more = false
+    @Namespace private var motion
+    @Environment(\.dismiss) private var close
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    private var cols: Int { size == 0 ? 3 : 6 }
+    private var rows: Int { size == 2 ? 6 : 3 }
+    private var capacity: Int { cols * rows }
+    private var side: CGFloat { size == 2 ? 32 : 43 }
+    private var animation: Animation? { reduced ? nil : .spring(duration:0.36,bounce:0.19) }
+    private func key(_ item: AppItem) -> String { item.name + "|" + item.urlScheme }
+    private var catalog: [AppItem] {
+        var seen = Set<String>()
+        return (library + folder.apps).filter {
+            !$0.isSpacer && seen.insert(key($0)).inserted && (query.isEmpty || $0.name.localizedCaseInsensitiveContains(query))
+        }
+    }
+    var body: some View {
+        VStack(spacing:10) {
+            HStack {
+                Button { light.toggle() } label: { Image(systemName: light ? "moon.fill":"sun.max.fill") }
+                Picker("Xem trước",selection:$size) {
+                    Text("Nhỏ").tag(0)
+                    Text("Trung bình").tag(1)
+                    Text("Lớn").tag(2)
+                }.pickerStyle(.segmented)
+            }.padding(.horizontal)
+            preview
+            if folder.apps.count > capacity {
+                Button("+\(folder.apps.count-capacity+1) trong mục …") { more = true }.font(.caption)
+            }
+            HStack {
+                Button {
+                    guard let code = FolderCode.encode(folder) else { return }
+                    UIPasteboard.general.setItems([["public.utf8-plain-text":code]],options:[.localOnly:true,.expirationDate:Date().addingTimeInterval(900)])
+                    copied = true
+                    Haptics.tap()
+                } label: {
+                    Label(copied ? "Đã sao chép":"Sao chép mã tiện ích",systemImage:copied ? "checkmark.circle.fill":"doc.on.doc")
+                }.font(.subheadline.bold())
+                Spacer()
+                Button {help = true} label:{ Image(systemName:"questionmark.circle") }
+            }.padding(.horizontal)
+            HStack {
+                Image(systemName:"magnifyingglass").foregroundStyle(.secondary)
+                TextField("Tìm ứng dụng",text:$query)
+                if !query.isEmpty { Button { query = "" } label: { Image(systemName:"xmark.circle.fill") } }
+                Button { adding = true } label: { Image(systemName:"plus.circle.fill") }
+            }.padding(10).background(.quaternary,in:RoundedRectangle(cornerRadius:13)).padding(.horizontal,12)
+            ScrollView {
+                LazyVGrid(columns:Array(repeating:GridItem(.flexible(),spacing:5),count:6),spacing:11) {
+                    ForEach(catalog) { item in tile(item) }
+                }.padding(.horizontal,12).padding(.top,4)
+            }.scrollDismissesKeyboard(.immediately)
+        }
+        .navigationTitle(folder.name).navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement:.topBarTrailing) {
+                NavigationLink { FolderOptions(folder:$folder) } label: { Image(systemName:"folder.badge.gearshape") }
+                Button("Lưu") { close() }.fontWeight(.semibold)
+            }
+        }
+        .sheet(isPresented:$help) { WidgetHelp() }
+        .sheet(isPresented:$more) { ExpandedFolder(folder:folder) }
+        .sheet(isPresented:$adding) {
+            AddAppsView { items in
+                for item in items where !folder.apps.contains(where: {key($0)==key(item)}) { toggle(item) }
+                adding = false
+            }
+        }
+        .onChange(of:folder) { copied = false }
+    }
+
+    private var preview: some View {
+        VStack(spacing:5) {
+            ForEach(0..<rows,id:\.self) { row in
+                HStack(spacing:5) {
+                    ForEach(0..<cols,id:\.self) { col in slot(row*cols+col) }
+                }
+            }
+        }.padding(10)
+        .background { Panel(style:folder.style).clipShape(RoundedRectangle(cornerRadius:22)) }
+        .environment(\.colorScheme,light ? .light : .dark)
+        .animation(animation,value:size)
+        .animation(animation,value:folder.apps.map(\.id))
+    }
+    @ViewBuilder private func slot(_ i:Int) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius:side*0.23)
+                .strokeBorder(.secondary.opacity(0.42),style:StrokeStyle(lineWidth:1,dash:[4,3]))
+            if i == capacity-1 && folder.apps.count > capacity {
+                Button {more = true} label: { Image(systemName:"ellipsis").frame(width:side,height:side) }
+            } else if folder.apps.indices.contains(i) && !folder.apps[i].isSpacer {
+                let item = folder.apps[i]
+                Button { toggle(item) } label: {
+                    AppIconView(app:item,size:side*folder.style.iconScale,cornerStyle:folder.style.cornerStyle)
+                        .matchedGeometryEffect(id:key(item),in:motion,properties:.frame,isSource:true)
+                }.buttonStyle(PressTile()).transition(.scale(scale:0.65).combined(with:.opacity))
+            }
+        }.frame(width:side,height:side)
+    }
+
+    private func tile(_ item:AppItem) -> some View {
+        let selected = folder.apps.contains {key($0)==key(item)}
+        return Button { toggle(item) } label: {
+            VStack(spacing:3) {
+                ZStack(alignment:.topTrailing) {
+                    if selected { AppIconView(app:item,size:47).opacity(0.35) }
+                    if selected {
+                        Image(systemName:"checkmark.circle.fill").symbolRenderingMode(.palette)
+                            .foregroundStyle(.white,.blue).font(.caption).offset(x:2,y:-2)
+                    } else {
+                        AppIconView(app:item,size:47).matchedGeometryEffect(id:key(item),in:motion,isSource:true)
+                    }
+                }
+                Text(item.name).font(.system(size:10)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+        }.buttonStyle(PressTile())
+    }
+    private func toggle(_ item: AppItem) {
+        Haptics.tap()
+        withAnimation(animation) {
+            if let i = folder.apps.firstIndex(where:{key($0)==key(item)}) { folder.apps.remove(at:i) }
+            else { folder.apps.append(item) }
+        }
+        if folder.apps.contains(where:{$0.id == item.id}) && !IconStore.hasBundled(item) {
+            Task {
+                if let name = await IconStore.fetchIcon(for:item), let i = folder.apps.firstIndex(where:{$0.id == item.id}) {
+                    folder.apps[i].iconFileName = name
+                }
+            }
+        }
+    }
+}

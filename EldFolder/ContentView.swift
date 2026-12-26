@@ -1,251 +1,203 @@
 import SwiftUI
-import UIKit
+import WidgetKit
 
 enum Haptics {
     static func tap() {
-        guard FolderStore.loadSettings().hapticsEnabled else { return }
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        if FolderStore.loadSettings().hapticsEnabled { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
     }
 }
 
 struct ContentView: View {
-    @State private var folders: [Folder] = FolderStore.load(migrate: true)
-    @State private var showingSettings = false
-    @State private var renamingFolder: Folder?
-    @State private var renameText = ""
-    @State private var pendingDelete: Folder?
-    @State private var saveTask: Task<Void, Never>?
-    @Environment(\.scenePhase) private var scenePhase
-
-    @Namespace private var zoom
-    @State private var expanded: Folder?
+    @State private var folders = FolderStore.load(migrate: true)
     @State private var path = [String]()
+    @State private var editing: Folder?
+    @State private var expanded: Folder?
+    @State private var pending: Folder?
+    @State private var selecting = false
+    @State private var help = false
+    @State private var tab = 0
+    @State private var search = ""
+    @State private var adding = false
+    @State private var picked: AppItem?
+    @State private var library: [AppItem] = {
+        if let d = UserDefaults.standard.data(forKey:"library"), let a = try? JSONDecoder().decode([AppItem].self,from:d) { return a }
+        return AppCatalog.all.prefix(90).map { $0.makeAppItem() }
+    }()
+    @Namespace private var zoom
     @Environment(\.accessibilityReduceMotion) private var reduced
 
     var body: some View {
-        TabView {
-            Tab("Thư mục", systemImage: "square.grid.2x2.fill") { dashboard }
-            Tab("Tiện ích", systemImage: "rectangle.3.group") {
-                NavigationStack {
-                    List {
-                        Section("FolderX • Thư mục") {
-                            Text("1. Tạo thư mục, thêm app, sắp xếp và chọn nền. Nhấn Sao chép mã tiện ích.")
-                            Text("2. Trên màn hình chính, thêm FolderX • Thư mục. Nhấn giữ → Sửa tiện ích → dán mã. Sau khi sửa thư mục, hãy dán mã mới.")
-                            Text("3. Để tự động cho 9, 18 hoặc 36 vị trí. Nhập số hàng và cột từ 1 đến 7 để đổi mật độ. Nhấn … để xem thêm.")
-                            Text("Liên kết có thể mở web nếu ứng dụng không hỗ trợ. Khi đó hãy dùng FolderX Direct.")
-                        }
-                        Section("FolderX Direct") {
-                            Text("Trong Sửa tiện ích, chọn từng ô → Get Started → Open App… → chọn app. Đừng chọn tác vụ Open trong mục của Facebook hay Instagram.")
-                            Text("Nếu tên tác vụ chỉ là Open, dán mã thư mục theo đúng thứ tự ô vào Mã icon. Mã chỉ định hình ảnh, không thay đổi tác vụ của iOS.")
-                        }
-                    }.navigationTitle("Tiện ích")
-                }
-            }
-            Tab("Cài đặt", systemImage: "gearshape.fill") { SettingsView(folders: $folders) }
+        TabView(selection: $tab) {
+            Tab("Thư mục", systemImage: "folder.fill", value: 0) { home }
+            Tab("Ứng dụng", systemImage: "square.grid.2x2.fill", value: 1) { apps }
+            Tab("Cài đặt", systemImage: "gearshape.fill", value: 2) { SettingsView(folders: $folders) }
+        }
+        .onChange(of: folders) { FolderStore.save(folders) }
+        .onChange(of: library) {
+            UserDefaults.standard.set(try? JSONEncoder().encode(library), forKey:"library")
         }
         .onOpenURL { url in
             guard url.scheme == "eldfolder", url.host == "folder" else { return }
             expanded = folders.first { $0.id == url.lastPathComponent }
         }
-        .sheet(item: $expanded) { folder in ExpandedFolder(folder: folder) }
+        .sheet(item:$expanded) { ExpandedFolder(folder:$0) }
+        .sheet(item:$editing) { draft in
+            Composer(draft: draft) { result in
+                if let i = folders.firstIndex(where: {$0.id == result.id}) { folders[i] = result }
+                else { withAnimation { folders.append(result) } }
+            }
+        }
+        .sheet(isPresented:$help) { WidgetHelp() }
+        .alert("Xoá thư mục?",isPresented: Binding(get:{pending != nil},set:{if !$0 {pending = nil}}),presenting: pending) { value in
+            Button("Xoá",role:.destructive) { withAnimation { folders.removeAll { $0.id == value.id } } }
+            Button("Huỷ",role:.cancel) {}
+        }
     }
 
-    private var dashboard: some View {
+    private var home: some View {
         NavigationStack(path: $path) {
-            List {
-                Section {
-                    Button {
-                        createFolder()
-                    } label: {
-                        Label("Tạo thư mục", systemImage: "plus.circle.fill").font(.headline)
-                    }
-                }
-                Section {
-                    ForEach($folders) { $folder in
-                        NavigationLink(value: folder.id) {
-                            HStack(spacing: 12) {
-                                MiniGrid(folder: folder, side: 94)
-                                    .matchedTransitionSource(id: folder.id, in: zoom)
-                                VStack(alignment: .leading) {
-                                    Text(folder.name).font(.headline)
-                                Text(folder.style.backgroundStyle == .transparent ? "Trong suốt" : (folder.style.backgroundStyle == .solid ? "Đơn sắc" : "Chuyển màu")).font(.caption).foregroundStyle(.secondary)
-                                    Text(String(format: String(localized: "folder.appsCount"),
-                                                folder.apps.count))
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
+            ScrollView {
+                LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())], spacing:22) {
+                    ForEach(folders) { folder in
+                        Button {
+                            if selecting { editing = folder } else { path.append(folder.id) }
+                        } label: {
+                            VStack(spacing:5) {
+                                GeometryReader { geo in
+                                    MiniGrid(folder:folder,side:geo.size.width)
+                                        .matchedTransitionSource(id:folder.id,in:zoom)
+                                }.aspectRatio(1,contentMode:.fit)
+                                Text(folder.name).font(.headline).lineLimit(1)
+                                Text("\(folder.apps.filter{!$0.isSpacer}.count) ứng dụng").font(.caption).foregroundStyle(.secondary)
+                            }
+                        }.buttonStyle(PressTile())
+                        .overlay(alignment:.topLeading) {
+                            if selecting {
+                                Button { pending = folder } label: {
+                                    Image(systemName:"minus.circle.fill").symbolRenderingMode(.palette).foregroundStyle(.white,.red).font(.title2)
                                 }
                             }
                         }
                         .contextMenu {
-                            Button {
-                                renameText = folder.name
-                                renamingFolder = folder
-                            } label: {
-                                Label("folder.rename", systemImage: "pencil")
+                            Button("Tên và màu",systemImage:"paintpalette") { editing = folder }
+                            Button("Mở rộng",systemImage:"arrow.up.left.and.arrow.down.right") { expanded = folder }
+                            Button("Nhân bản",systemImage:"plus.square.on.square") {
+                                var copy = folder
+                                copy.id = UUID().uuidString
+                                copy.name += " 2"
+                                folders.append(copy)
                             }
-                            Button {
-                                duplicate(folder)
-                            } label: {
-                                Label("folder.duplicate", systemImage: "plus.square.on.square")
-                            }
-                            Button(role: .destructive) {
-                                requestDelete(folder)
-                            } label: {
-                                Label("folder.delete", systemImage: "trash")
-                            }
+                            Button("Xoá",systemImage:"trash",role:.destructive) { pending = folder }
                         }
                     }
-                    .onDelete { offsets in
-                        // Thư mục có app thì hỏi xác nhận trước
-                        if let index = offsets.first, !folders[index].apps.isEmpty {
-                            pendingDelete = folders[index]
-                        } else {
-                            folders.remove(atOffsets: offsets)
-                        }
-                    }
-                    .onMove { folders.move(fromOffsets: $0, toOffset: $1) }
-                } footer: {
-                    if folders.isEmpty {
-                        Text("folders.empty")
-                    } else {
-                        Text("folders.hint")
-                    }
-                }
-            }
-            .navigationDestination(for: String.self) { id in
-                if let i = folders.firstIndex(where: { $0.id == id }) {
-                    if reduced {
-                        FolderEditorView(folder: $folders[i])
-                    } else {
-                        FolderEditorView(folder: $folders[i])
-                            .navigationTransition(.zoom(sourceID: id, in: zoom))
-                    }
+                }.padding(.horizontal,20).padding(.top,10)
+                if folders.isEmpty {
+                    Button("Tạo thư mục đầu tiên") { newFolder() }.buttonStyle(.borderedProminent)
                 }
             }
             .navigationTitle("Thư mục")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showingSettings = true
-                    } label: {
-                        Image(systemName: "gearshape")
-                    }
-                    .accessibilityLabel("settings.title")
+                ToolbarItem(placement:.topBarLeading) {
+                    Menu {
+                        Button("Tên A–Z") { withAnimation { folders.sort {$0.name < $1.name} } }
+                        Button("Nhiều ứng dụng nhất") { withAnimation { folders.sort {$0.apps.count > $1.apps.count} } }
+                        Button("Cách thêm widget") { help = true }
+                    } label: { Image(systemName:"arrow.up.arrow.down") }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
-                    HStack {
-                        EditButton()
-                        Button {
-                            createFolder()
-                        } label: {
-                            Image(systemName: "plus")
+                ToolbarItemGroup(placement:.topBarTrailing) {
+                    Button(selecting ? "Xong" : "Chọn") { withAnimation { selecting.toggle() } }
+                    Button { newFolder() } label: { Image(systemName:"plus") }
+                }
+            }
+            .navigationDestination(for:String.self) { id in
+                if let i = folders.firstIndex(where: {$0.id == id}) {
+                    if reduced { FolderEditorView(folder:$folders[i],library:library) }
+                    else {
+                        FolderEditorView(folder:$folders[i],library:library)
+                            .navigationTransition(.zoom(sourceID:id,in:zoom))
+                    }
+                }
+            }
+        }
+    }
+
+    private func newFolder() {
+        var f = Folder(name:"",sortOrder:folders.count)
+        f.style.backgroundStyle = .gradient
+        f.style.colorHex1 = "#5BD9FF"
+        f.style.colorHex2 = "#1255FF"
+        editing = f
+    }
+
+    private var apps: some View {
+        NavigationStack {
+            List {
+                ForEach(library.filter {search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)}) { item in
+                    Button { picked = item } label: {
+                        HStack {
+                            AppIconView(app:item,size:44)
+                            VStack(alignment:.leading) {
+                                Text(item.name).foregroundStyle(.primary)
+                                Text(item.bundleID ?? item.urlScheme).font(.caption).lineLimit(1).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName:"plus.circle")
                         }
-                        .accessibilityLabel("folders.new")
+                    }
+                    .swipeActions {
+                        Button("Bỏ",role:.destructive) { library.removeAll {$0.id == item.id} }
                     }
                 }
-            }
-            .sheet(isPresented: $showingSettings) {
-                SettingsView(folders: $folders)
-            }
-            .alert("folder.rename", isPresented: Binding(
-                get: { renamingFolder != nil },
-                set: { if !$0 { renamingFolder = nil } }
-            )) {
-                TextField("folder.name", text: $renameText)
-                Button("common.cancel", role: .cancel) { renamingFolder = nil }
-                Button("common.save") {
-                    let trimmed = renameText.trimmingCharacters(in: .whitespaces)
-                    if let target = renamingFolder,
-                       let index = folders.firstIndex(where: { $0.id == target.id }),
-                       !trimmed.isEmpty {
-                        folders[index].name = trimmed
+            }.navigationTitle("Ứng dụng")
+            .searchable(text:$search,prompt:"Tìm trong danh mục")
+            .toolbar { Button { adding = true } label:{Image(systemName:"plus")} }
+            .sheet(isPresented:$adding) {
+                AddAppsView { items in
+                    for app in items where !library.contains(where: {$0.name == app.name && $0.urlScheme == app.urlScheme}) {
+                        library.insert(app,at:0)
                     }
-                    renamingFolder = nil
+                    adding = false
                 }
             }
-            .confirmationDialog(
-                "folder.deleteConfirm",
-                isPresented: Binding(
-                    get: { pendingDelete != nil },
-                    set: { if !$0 { pendingDelete = nil } }
-                ),
-                titleVisibility: .visible
-            ) {
-                Button("folder.delete", role: .destructive) {
-                    if let target = pendingDelete {
-                        folders.removeAll { $0.id == target.id }
+            .confirmationDialog("Thêm vào thư mục",isPresented:Binding(get:{picked != nil},set:{if !$0 {picked = nil}}),titleVisibility:.visible,presenting:picked) { item in
+                ForEach(folders) { f in
+                    Button(f.name) {
+                        if let i = folders.firstIndex(where: {$0.id == f.id}), !folders[i].apps.contains(where: {$0.name == item.name && $0.urlScheme == item.urlScheme}) {
+                            folders[i].apps.append(item)
+                            Haptics.tap()
+                        }
                     }
-                    pendingDelete = nil
                 }
-                Button("common.cancel", role: .cancel) { pendingDelete = nil }
-            }
-            .onChange(of: folders) { _, newValue in
-                // Debounce: gõ tên/kéo ColorPicker không lưu + reload
-                // widget theo từng ký tự (đốt ngân sách reload của iOS)
-                saveTask?.cancel()
-                saveTask = Task {
-                    try? await Task.sleep(for: .milliseconds(600))
-                    guard !Task.isCancelled else { return }
-                    FolderStore.save(newValue)
-                }
-            }
-            .task { await prefetchMissingIcons() }
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .background {
-                    saveTask?.cancel()
-                    FolderStore.save(folders)
-                }
+                Button("Tạo thư mục") { editing = Folder(name:"",apps:[item]) }
             }
         }
     }
+}
 
-    private func createFolder() {
-        let new = Folder(name: "Thư mục " + String(folders.count + 1), sortOrder: folders.count)
-        folders.append(new)
-        Haptics.tap()
-        path.append(new.id)
+struct PressTile: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduced
+    func makeBody(configuration:Configuration) -> some View {
+        configuration.label.scaleEffect(configuration.isPressed && !reduced ? 0.92 : 1)
+            .opacity(configuration.isPressed ? 0.66 : 1)
+            .animation(.spring(duration:0.23,bounce:0.18),value:configuration.isPressed)
     }
+}
 
-    private func prefetchMissingIcons() async {
-        for folder in folders {
-            for app in folder.apps where !app.isSpacer && !IconStore.hasBundled(app) && app.iconFileName == nil {
-                guard !Task.isCancelled else { return }
-                if let file = await IconStore.fetchIcon(for: app),
-                   let fi = folders.firstIndex(where: { $0.id == folder.id }),
-                   let ai = folders[fi].apps.firstIndex(where: { $0.id == app.id }) {
-                    folders[fi].apps[ai].iconFileName = file
+struct WidgetHelp: View {
+    @Environment(\.dismiss) private var close
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("FolderX • Thư mục") {
+                    Text("Trong màn hình sửa, nhấn Sao chép mã tiện ích. Thêm FolderX • Thư mục trên màn hình chính, nhấn giữ → Sửa tiện ích → dán vào Mã thư mục. Dán lại khi đổi nội dung.")
+                    Text("Mã có thể chứa liên kết cá nhân. Chỉ lưu trong bộ nhớ tạm trên máy 15 phút. Tối đa 49 vị trí, ô … mở phần còn lại.")
+                    Text("Một số liên kết mở trang web. Hãy dùng Direct để chọn app đã cài.")
                 }
-            }
+                Section("FolderX Direct") {
+                    Text("Sửa tiện ích → chọn ô → Get Started → Open App… → chọn app. Tránh Open trong nhóm Facebook, Instagram vì có thể hiện thêm lựa chọn.")
+                    Text("Nếu thiếu hình, dán mã thư mục cùng thứ tự vào Mã icon. Mã không thay đổi hành động. Nhỏ 9, vừa 18, lớn 36 ô.")
+                }
+            }.navigationTitle("Thêm widget").toolbar { Button("Xong") { close() } }
         }
-    }
-
-    private func requestDelete(_ folder: Folder) {
-        if folder.apps.isEmpty {
-            folders.removeAll { $0.id == folder.id }
-        } else {
-            pendingDelete = folder
-        }
-    }
-
-    private func duplicate(_ folder: Folder) {
-        var copy = folder
-        copy.id = UUID().uuidString
-        copy.name = folder.name + String(localized: "folder.copySuffix")
-        // Sao chép file icon sang tên mới, không dùng chung với bản gốc
-        copy.apps = folder.apps.map { app in
-            var item = app
-            item.id = UUID().uuidString
-            item.iconFileName = IconStore.copyIcon(
-                from: app.iconFileName, to: "app-\(item.id).png")
-            return item
-        }
-        copy.style.customImageFileName = IconStore.copyIcon(
-            from: folder.style.customImageFileName, to: "folder-\(copy.id).png")
-        if let index = folders.firstIndex(where: { $0.id == folder.id }) {
-            folders.insert(copy, at: index + 1)
-        } else {
-            folders.append(copy)
-        }
-        Haptics.tap()
     }
 }

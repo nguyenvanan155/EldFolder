@@ -3,7 +3,7 @@ import SwiftUI
 @main
 struct EldFolderApp: App {
     var body: some Scene {
-        WindowGroup { ContentView().tint(.indigo) }
+        WindowGroup { ContentView().tint(.blue) }
     }
 }
 
@@ -20,7 +20,7 @@ struct MiniGrid: View {
                         if folder.apps.indices.contains(i), !folder.apps[i].isSpacer {
                             AppIconView(app: folder.apps[i], size: size, cornerStyle: folder.style.cornerStyle)
                         } else {
-                            RoundedRectangle(cornerRadius: size * 0.25).fill(.white.opacity(0.18))
+                            RoundedRectangle(cornerRadius: size * 0.25).fill(.secondary.opacity(0.14))
                                 .frame(width: size, height: size)
                         }
                     }
@@ -28,7 +28,7 @@ struct MiniGrid: View {
             }
         }
         .padding(8)
-        .background(folder.style.gradient.opacity(folder.style.backgroundStyle == .transparent ? 0.24 : folder.style.opacity),
+        .background(Panel(style: folder.style),
                     in: RoundedRectangle(cornerRadius: side * 0.21))
     }
 }

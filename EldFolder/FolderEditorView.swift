@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-struct FolderEditorView: View {
+struct FolderOptions: View {
     @Binding var folder: Folder
     @State private var showingAddApps = false
     @State private var launchFailed = false

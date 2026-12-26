@@ -1,4 +1,4 @@
-# FolderX 0.2 · iOS 27
+# FolderX 0.3 · iOS 27
 
 Build unsigned trên nhánh test/direct-ios27. Giữ PlugIns khi ký. App chính và widget dùng ID local.folderx.direct và local.folderx.direct.widget.
 
