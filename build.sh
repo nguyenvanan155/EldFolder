@@ -5,17 +5,19 @@ xcrun --sdk iphoneos --show-sdk-version
 if ! command -v xcodegen >/dev/null; then
   brew install xcodegen
 fi
+python3 scripts/generate-icon.py
+python3 scripts/fetch-icons.py
 xcodegen generate
 tmp=$(mktemp -d)
-xcodebuild -project FolderX.xcodeproj -scheme FolderX -configuration Release \
+xcodebuild -project EldFolder.xcodeproj -scheme EldFolder -configuration Release \
   -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$tmp/build" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
 mkdir -p "$tmp/Payload"
-ditto "$tmp/build/Build/Products/Release-iphoneos/FolderX.app" "$tmp/Payload/FolderX.app"
-host="$tmp/Payload/FolderX.app"
-widget="$host/PlugIns/FolderXWidget.appex"
-test -x "$host/FolderX"
-test -x "$widget/FolderXWidget"
+ditto "$tmp/build/Build/Products/Release-iphoneos/EldFolder.app" "$tmp/Payload/EldFolder.app"
+host="$tmp/Payload/EldFolder.app"
+widget="$host/PlugIns/EldFolderWidget.appex"
+test -x "$host/EldFolder"
+test -x "$widget/EldFolderWidget"
 test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$widget/Info.plist")" = com.apple.widgetkit-extension
 test "$(plutil -extract CFBundleIdentifier raw "$widget/Info.plist")" = "$(plutil -extract CFBundleIdentifier raw "$host/Info.plist").widget"
 ditto -c -k --keepParent --norsrc "$tmp/Payload" FolderX-unsigned.ipa
