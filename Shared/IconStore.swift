@@ -30,11 +30,13 @@ enum IconStore {
 
     private static let imageCache = NSCache<NSString, UIImage>()
 
-    static func hasBundled(_ app: AppItem) -> Bool {
-        guard let bid = app.bundleID else { return false }
-        return Bundle.main.url(forResource: bid, withExtension: "png") != nil
-            || Bundle.main.url(forResource: bid, withExtension: "png", subdirectory: "BundledIcons") != nil
+    static func bundledURL(_ app: AppItem) -> URL? {
+        guard let bid = app.bundleID, !bid.contains("/") else { return nil }
+        return Bundle.main.url(forResource: bid, withExtension: "jpg", subdirectory: "BundledIcons")
+            ?? Bundle.main.url(forResource: bid, withExtension: "png", subdirectory: "BundledIcons")
     }
+
+    static func hasBundled(_ app: AppItem) -> Bool { bundledURL(app) != nil }
 
     static func fileExists(fileName: String?) -> Bool {
         guard let fileName, let dir = directory(for: fileName) else { return false }

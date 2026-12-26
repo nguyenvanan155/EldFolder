@@ -155,25 +155,33 @@
   "name": "CapCut",
   "urlScheme": "capcut://",
   "symbol": "scissors",
-  "colorHex": "#000000"
+  "colorHex": "#000000",
+  "bundleID": "com.lemon.lvoverseas",
+  "trackID": 1500855883
  },
  {
   "name": "Grab",
   "urlScheme": "grab://",
   "symbol": "car.fill",
-  "colorHex": "#00B14F"
+  "colorHex": "#00B14F",
+  "bundleID": "com.grabtaxi.iphone",
+  "trackID": 647268330
  },
  {
   "name": "MoMo",
   "urlScheme": "momo://",
   "symbol": "wallet.pass.fill",
-  "colorHex": "#A50064"
+  "colorHex": "#A50064",
+  "bundleID": "com.mservice.com.vn.MoMoTransfer",
+  "trackID": 918751511
  },
  {
   "name": "Lazada",
   "urlScheme": "lazada://",
   "symbol": "cart.fill",
-  "colorHex": "#0F146D"
+  "colorHex": "#0F146D",
+  "bundleID": "com.LazadaSEA.Lazada",
+  "trackID": 785385147
  },
  {
   "name": "Google Drive",
@@ -226,7 +234,7 @@
  {
   "name": "Canva",
   "urlScheme": "canva://",
-  "bundleID": "com.canva.CanvaEditor",
+  "bundleID": "com.canva.canvaeditor",
   "trackID": 897446215,
   "symbol": "paintbrush.fill",
   "colorHex": "#00C4CC"

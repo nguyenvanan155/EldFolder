@@ -199,8 +199,6 @@ struct ContentView: View {
         }
     }
 
-    /// Tải icon thật cho app chưa có icon (kể cả thư mục mẫu) để
-    /// widget hiện icon thật thay vì ô màu.
     private func createFolder() {
         let new = Folder(name: "Thư mục " + String(folders.count + 1), sortOrder: folders.count)
         folders.append(new)

@@ -10,11 +10,7 @@ struct AppIconView: View {
     var cornerStyle: CornerStyle = .rounded
 
     private var bundledIcon: UIImage? {
-        guard let bid = app.bundleID,
-              let url = Bundle.main.url(forResource: bid, withExtension: "png",
-                                        subdirectory: "BundledIcons")
-                ?? Bundle.main.url(forResource: bid, withExtension: "png")
-        else { return nil }
+        guard let url = IconStore.bundledURL(app) else { return nil }
         return UIImage(contentsOfFile: url.path)
     }
 

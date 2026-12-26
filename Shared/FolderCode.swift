@@ -5,6 +5,7 @@ import Foundation
 struct FolderCode: Codable {
     let id: String
     let apps: [Int]
+    let overflow: Bool
     let extras: [AppItem]
     let style: FolderStyle?
 
@@ -18,7 +19,7 @@ struct FolderCode: Codable {
             extras.append(item)
             return -extras.count
         }
-        let value = Self(id: folder.id, apps: ids, extras: extras,
+        let value = Self(id: folder.id, apps: ids, overflow: folder.apps.count > 49, extras: extras,
                          style: folder.style == FolderStyle() ? nil : folder.style)
         guard let bytes = try? JSONEncoder().encode(value),
               let packed = try? (bytes as NSData).compressed(using: .zlib) else { return nil }
@@ -46,6 +47,6 @@ struct FolderCode: Codable {
             item.id = "fx-\(pos)-\(key)-\(item.trackID ?? 0)"
             items.append(item)
         }
-        return Folder(id: value.id, name: "FolderX", apps: items, style: value.style ?? FolderStyle())
+        return Folder(id: value.id, name: "FolderX", apps: items, style: value.style ?? FolderStyle(), sortOrder: value.overflow ? -1 : 0)
     }
 }

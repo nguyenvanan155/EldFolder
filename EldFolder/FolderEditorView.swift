@@ -52,7 +52,7 @@ struct FolderEditorView: View {
                 }
                 Text("Dán vào Sửa tiện ích → Mã thư mục. Sao chép lại sau khi chỉnh sửa. Mã chứa tối đa 49 ô, kể cả liên kết cá nhân.").font(.caption).foregroundStyle(.secondary)
                 let capacity = [9, 18, 36, 8][previewSize]
-                if folder.apps.count > capacity {
+                if folder.apps.count > capacity && previewSize == 3 {
                     Text(String(format: String(localized: "folderDetail.hiddenApps"),
                                 folder.apps.count - capacity))
                         .font(.caption).foregroundStyle(.secondary)

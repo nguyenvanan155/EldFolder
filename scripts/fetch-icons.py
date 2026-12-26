@@ -12,9 +12,9 @@ for country in ['vn','us']:
             result = json.loads(read('https://itunes.apple.com/lookup?country='+country+'&id='+','.join(ids[i:i+40])))
             for app in result['results']:
                 if app.get('artworkUrl100'):
-                    links[app['trackId']] = app['artworkUrl100']
+                    links.setdefault(app['trackId'],app['artworkUrl100'])
         except Exception as err: print(type(err).__name__)
-out = pathlib.Path('Shared/BundledIcons')
+out = pathlib.Path('build-artwork')
 out.mkdir(exist_ok=True,parents=True)
 def fetch(a):
     bid = a.get('bundleID')
@@ -27,7 +27,7 @@ def fetch(a):
         if not re.match(r'https://[a-z0-9.-]+\.mzstatic\.com/',art):return
         data = read(art)
         if data[:2] in [b'\x89P',b'\xff\xd8']:
-            (out/(bid+'.png')).write_bytes(data)
+            (out/(bid+('.jpg' if data[:2] == b'\xff\xd8' else '.png'))).write_bytes(data)
     except Exception: pass
 with cf.ThreadPoolExecutor(8) as pool: list(pool.map(fetch,apps[:90]))
-print("Icons packaged:",len(list(out.glob("*.png"))))
+print("Icons packaged:",len(list(out.glob("*.*"))))

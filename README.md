@@ -1,12 +1,8 @@
-# FolderX Direct · iPhone 15 Plus · iOS 27.0.1
+# FolderX 0.2 · iOS 27
 
-Bản thử cơ chế mở app từ widget. Mỗi widget có 9 ô tên, chưa có icon thật. Không cần App Groups, thông báo, Shortcuts tự tạo hay URL scheme. Chưa chạy thử trên iPhone. Đây là mã nguồn, không phải IPA đã ký.
+Build unsigned trên nhánh test/direct-ios27. Giữ PlugIns khi ký. App chính và widget dùng ID local.folderx.direct và local.folderx.direct.widget.
 
-## Thử nghiệm
-1. Mở FolderX một lần. Thêm widget nhỏ FolderX Direct. Nhấn giữ → Sửa tiện ích → chọn ứng dụng đã cài cho ô 1, 2 và 3. Ví dụ Máy tính, Zalo và YouTube nếu có. Không chọn phím tắt tùy chỉnh khi đo mở app. Ô chưa chọn chỉ hiện số, chạm vùng trống có thể mở app chính.
-2. Mở FolderX, đặt lại bộ đếm. Về Home, chạm một ô đã chọn. Xem app nào hiện đầu tiên và có yêu cầu xác nhận nào không. Tự quay màn hình nếu cần. Sau đó trở về Home và tự mở FolderX đúng 1 lần.
-3. Kỳ vọng bộ đếm bằng 1 và video không thấy FolderX, Safari hay Phím tắt. Đếm số lần vào trạng thái active không chứng minh không có tiến trình nền. Thử lại khi app đích đã đóng và khi đang ở nền. Thử thêm hai kích cỡ vừa và lớn, mỗi widget cấu hình riêng.
-4. Nếu thiếu widget, kiểm tra bản ký còn .appex và đủ profile. Nếu danh sách chọn không hiện, kiểm tra nhật ký build AppIntents, số phiên bản iOS, thử xóa và thêm lại riêng widget.
-
-Tài liệu Apple https://developer.apple.com/documentation/appintents/runsystemshortcutintent
-Runner https://blog.github.com/changelog/2026-10-15-xcode-27-runner-image-generally-available/
+1. Mở FolderX, chọn hoặc tạo thư mục, thêm app, kéo để đổi thứ tự, chỉnh nền. Sao chép mã tiện ích.
+2. Thêm FolderX • Thư mục ở Home Screen. Nhấn giữ → Sửa tiện ích → dán mã. Dán lại khi đổi nội dung. Lưới tự động 9/18/36 vị trí, tùy chỉnh tới 7×7. Nút … mở các mục còn lại. Liên kết có thể mở web tùy app.
+3. FolderX Direct là lựa chọn riêng cho iOS 27. Chọn Get Started → Open App… cho từng vị trí. Không chọn Open của Facebook/Instagram. Mã icon chỉ cung cấp ảnh dự phòng theo thứ tự, không gán hành động.
+4. Mã chỉ lưu trên clipboard cục bộ 15 phút khi sao chép, có thể chứa URL cá nhân. Không chia sẻ mã. Widget không cần quyền App Groups.

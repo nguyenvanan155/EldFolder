@@ -16,6 +16,13 @@ mkdir -p "$tmp/Payload"
 ditto "$tmp/build/Build/Products/Release-iphoneos/EldFolder.app" "$tmp/Payload/EldFolder.app"
 host="$tmp/Payload/EldFolder.app"
 widget="$host/PlugIns/EldFolderWidget.appex"
+for bundle in "$host" "$widget"; do
+  mkdir -p "$bundle/BundledIcons"
+  cp build-artwork/* "$bundle/BundledIcons/"
+  for id in com.facebook.Facebook com.facebook.Messenger com.burbn.instagram; do
+    test -s "$bundle/BundledIcons/$id.jpg" || test -s "$bundle/BundledIcons/$id.png"
+  done
+done
 test -x "$host/EldFolder"
 test -x "$widget/EldFolderWidget"
 test "$(plutil -extract NSExtension.NSExtensionPointIdentifier raw "$widget/Info.plist")" = com.apple.widgetkit-extension

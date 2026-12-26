@@ -74,6 +74,12 @@ struct GridProvider: AppIntentTimelineProvider {
                     item = AppItem(name: title, urlScheme: "", symbol: "arrow.up.forward.app.fill")
                 }
             }
+            if !item.isSpacer && !IconStore.hasBundled(item) {
+                item.id = "direct-" + String(i) + "-" + String(item.trackID ?? 0) + "-" + (item.bundleID ?? "custom")
+                if item.bundleID != nil || item.artworkURL != nil || item.trackID != nil {
+                    item.iconFileName = await IconStore.fetchIcon(for: item)
+                }
+            }
             folder.apps.append(item)
         }
         return FolderEntry(date: .now, folder: folder, gridSize: .auto, actions: configuration.slots)
