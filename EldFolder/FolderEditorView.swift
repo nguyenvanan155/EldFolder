@@ -75,9 +75,7 @@ struct FolderOptions: View {
                                         cornerStyle: folder.style.cornerStyle,style:folder.style)
                             VStack(alignment: .leading) {
                                 Text(app.name).foregroundStyle(.primary)
-                                Text(app.urlScheme.isEmpty
-                                     ? (app.appStoreURL ?? "")
-                                     : app.urlScheme)
+                                Text(app.needsTarget ? "Cần ghép app • chạm để sửa" : (app.bundleID ?? app.urlScheme))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                     .lineLimit(1)

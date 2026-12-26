@@ -77,6 +77,9 @@ struct SelectFolderIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "Mã thư mục • dán từ FolderX") var folderCode: String?
 
+    @Parameter(title: "Trang có sẵn (1, 2, 3… hoặc 0 để dùng mã)",default:0)
+    var presetPage: Int
+
     @Parameter(title: "widget.folder")
     var folder: FolderEntity?
 
@@ -109,20 +112,27 @@ struct Provider: AppIntentTimelineProvider {
     }
 
     func snapshot(for configuration: SelectFolderIntent, in context: Context) async -> FolderEntry {
-        await entryWithIcons(for: configuration)
+        await entryWithIcons(for: configuration, family:context.family)
     }
 
     func timeline(for configuration: SelectFolderIntent, in context: Context) async -> Timeline<FolderEntry> {
         // App chính gọi reloadAllTimelines() sau mỗi lần lưu;
         // hẹn làm mới sau 1 giờ làm lưới an toàn nếu lỡ mất reload.
-        Timeline(entries: [await entryWithIcons(for: configuration)],
+        Timeline(entries: [await entryWithIcons(for: configuration, family:context.family)],
                  policy: .after(Date().addingTimeInterval(3600)))
     }
 
     /// Widget tự tải icon thật nếu App Group không đồng bộ được
     /// với app chính (ký sideload hay mất App Group).
-    private func entryWithIcons(for configuration: SelectFolderIntent) async -> FolderEntry {
+    private func entryWithIcons(for configuration: SelectFolderIntent, family:WidgetFamily) async -> FolderEntry {
         var result = entry(for: configuration)
+        let page = configuration.presetPage
+        if !Personal.items.isEmpty, (family == .systemLarge || family == .systemMedium),
+           (page > 0 || ((configuration.folderCode ?? "").isEmpty && (configuration.folder == nil || (configuration.folder?.id == "default" && !FolderStore.isAppGroupAvailable)))) {
+            let index = min(max(page,1),(Personal.items.count + 53)/54)-1
+            let preset = Personal.pane(Personal.folder,page:index,lower:family == .systemMedium)
+            result = FolderEntry(date:.now,folder:preset,gridSize:.auto)
+        }
         var folder = result.folder
         var changed = false
         let pending = folder.apps.prefix(49).filter { !$0.isSpacer && !IconStore.hasBundled($0) && !IconStore.fileExists(fileName: $0.iconFileName) }
@@ -227,10 +237,17 @@ struct FolderWidgetView: View {
                 Spacer(minLength: 0)
             }
             .frame(width: geo.size.width, height: geo.size.height)
+            .background {
+                if !isAccessory, entry.folder.style.design.wallpaper != nil {
+                    GlassPanel(design:entry.folder.style.design)
+                }
+            }
         }
         .containerBackground(for: .widget) {
             let style = entry.folder.style
             if family == .accessoryRectangular || family == .accessoryCircular {
+                Color.clear
+            } else if style.design.wallpaper != nil {
                 Color.clear
             } else if style.design.glass {
                 GlassPanel(design:style.design).opacity(style.opacity)
@@ -291,6 +308,12 @@ struct FolderWidgetView: View {
         if entry.actions.indices.contains(index), let action = entry.actions[index] {
             Button(intent: RunSystemShortcutIntent(shortcut: action)) { icon }
                 .buttonStyle(.plain)
+        } else if app.bundleID == "local.folderx.direct", let url = URL(string:"eldfolder://folder/" + entry.folder.id) {
+            Link(destination:url) { icon }
+        } else if app.needsTarget, let key = app.custom?.resource, let url = URL(string:"eldfolder://target/" + key) {
+            Link(destination:url) { icon.overlay(alignment:.bottomTrailing) {
+                Image(systemName:"pencil.circle.fill").font(.caption).foregroundStyle(.white,.orange)
+            } }
         } else if let id = app.bundleID, useBundle(id, method:app.openingMethod) {
             BundleTile(identifier:id, host:app.openingMethod == .backgroundBundle) { icon }
         } else if let route = app.launchRoute {

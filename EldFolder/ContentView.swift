@@ -21,6 +21,8 @@ struct ContentView: View {
     @State private var adding = false
     @State private var studio: AppItem?
     @State private var picked: AppItem?
+    @State private var repair: AppItem?
+    @AppStorage("personal.initialized.v1") private var installed = false
     @State private var library: [AppItem] = {
         if let d = UserDefaults.standard.data(forKey:"library"), let a = try? JSONDecoder().decode([AppItem].self,from:d) { return a }
         return AppCatalog.all.prefix(90).map { $0.makeAppItem() }
@@ -34,13 +36,48 @@ struct ContentView: View {
             Tab("Ứng dụng", systemImage: "square.grid.2x2.fill", value: 1) { apps }
             Tab("Cài đặt", systemImage: "gearshape.fill", value: 2) { SettingsView(folders: $folders) }
         }
+        .onAppear {
+            if !installed && !Personal.items.isEmpty {
+                let keys = Set(Personal.items.map(\.launchKey))
+                let other = library.filter { !keys.contains($0.launchKey) || $0.custom != nil || $0.openingMethod != .auto }
+                let oldIDs = Set(other.map(\.id))
+                library = Personal.items.filter { !oldIDs.contains($0.id) } + other
+                if !folders.contains(where:{$0.id == Personal.folderID}) {
+                    folders.insert(Personal.folder,at:0)
+                }
+                FolderStore.save(folders)
+                UserDefaults.standard.set(try? JSONEncoder().encode(library),forKey:"library")
+                installed = true
+            }
+        }
         .onChange(of: folders) { FolderStore.save(folders) }
         .onChange(of: library) {
             UserDefaults.standard.set(try? JSONEncoder().encode(library), forKey:"library")
         }
         .onOpenURL { url in
-            guard url.scheme == "eldfolder", url.host == "folder" else { return }
+            guard url.scheme == "eldfolder" else { return }
+            if url.host == "target" {
+                let key = url.lastPathComponent
+                repair = folders.flatMap(\.apps).first(where:{$0.custom?.resource == key}) ?? library.first(where:{$0.custom?.resource == key})
+                return
+            }
+            guard url.host == "folder" else { return }
             expanded = folders.first { $0.id == url.lastPathComponent }
+        }
+        .sheet(item:$repair) { original in
+            AppStudio(draft:original) { changed in
+                guard let resource = original.custom?.resource else { return }
+                for i in library.indices where library[i].custom?.resource == resource {
+                    library[i] = changed
+                }
+                for i in folders.indices {
+                    for j in folders[i].apps.indices where folders[i].apps[j].custom?.resource == resource && folders[i].apps[j].needsTarget {
+                        var updated = changed
+                        updated.id = folders[i].apps[j].id
+                        folders[i].apps[j] = updated
+                    }
+                }
+            }
         }
         .sheet(item:$expanded) { ExpandedFolder(folder:$0) }
         .sheet(item:$editing) { draft in
@@ -103,6 +140,9 @@ struct ContentView: View {
                     Menu {
                         Button("Tên A–Z") { withAnimation { folders.sort {$0.name < $1.name} } }
                         Button("Nhiều ứng dụng nhất") { withAnimation { folders.sort {$0.apps.count > $1.apps.count} } }
+                        if !Personal.items.isEmpty && !folders.contains(where:{$0.id == Personal.folderID}) {
+                            Button("Thêm lại thư mục iPhone") { folders.insert(Personal.folder,at:0) }
+                        }
                         Button("Cách thêm widget") { help = true }
                     } label: { Image(systemName:"arrow.up.arrow.down") }
                 }

@@ -31,6 +31,8 @@ enum IconStore {
     private static let imageCache = NSCache<NSString, UIImage>()
 
     static func bundledURL(_ app: AppItem) -> URL? {
+        if let key = app.custom?.resource, key.hasPrefix("seed-"), !key.contains("/"),
+           let local = Bundle.main.url(forResource:key,withExtension:"png",subdirectory:"BundledIcons") { return local }
         guard let bid = app.artID, !bid.contains("/") else { return nil }
         return Bundle.main.url(forResource: bid, withExtension: "jpg", subdirectory: "BundledIcons")
             ?? Bundle.main.url(forResource: bid, withExtension: "png", subdirectory: "BundledIcons")

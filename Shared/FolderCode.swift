@@ -14,6 +14,9 @@ struct FolderCode: Codable {
         var extras = [AppItem]()
         let ids = folder.apps.prefix(49).map { item -> Int in
             if item.isSpacer { return 0 }
+            if item.custom?.resource != nil, let index = Personal.items.firstIndex(of:item) {
+                return 10000 + index
+            }
             if item.custom == nil, let i = AppCatalog.all.firstIndex(where: {
                 $0.urlScheme == item.urlScheme && $0.name == item.name && $0.bundleID == item.bundleID
             }) { return i + 1 }
@@ -51,6 +54,8 @@ struct FolderCode: Codable {
             if key == 0 {
                 item = AppItem(name: "", urlScheme: "")
                 item.isSpacer = true
+            } else if key >= 10000, Personal.items.indices.contains(key-10000) {
+                item = Personal.items[key-10000]
             } else if key > 0 && key <= AppCatalog.all.count {
                 item = AppCatalog.all[key-1].makeAppItem()
             } else if key < 0 && key >= -value.extras.count {

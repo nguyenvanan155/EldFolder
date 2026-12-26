@@ -13,6 +13,7 @@ struct FolderEditorView: View {
     @State private var more = false
     @State private var studio: AppItem?
     @State private var layout = false
+    @State private var screen = false
     @State private var quick = false
     @State private var tooLong = false
     @Namespace private var motion
@@ -48,7 +49,10 @@ struct FolderEditorView: View {
                 Button { quick = true } label: { Label("AI App List",systemImage:"text.viewfinder") }
             }.padding(.horizontal).font(.subheadline.bold())
             preview
-            Text("Nhấn giữ icon để sửa tên, ảnh và cách mở").font(.caption2).foregroundStyle(.secondary)
+            HStack(spacing:18) {
+                Button("Phủ màn hình",systemImage:"rectangle.split.1x2") { screen = true }
+                NavigationLink { FolderOptions(folder:$folder) } label:{ Label("Xếp app",systemImage:"arrow.up.arrow.down") }
+            }.font(.subheadline.bold())
             if folder.apps.count > capacity {
                 Button("Xem tất cả \(folder.apps.count) mục") { more = true }.font(.caption)
             }
@@ -88,6 +92,7 @@ struct FolderEditorView: View {
             }
         }
         .alert("Mã quá dài",isPresented:$tooLong) { Button("OK") {} } message: { Text("Hãy giảm số ảnh riêng hoặc dùng bộ icon.") }
+        .sheet(isPresented:$screen) { ScreenLayout(folder:$folder) }
         .sheet(isPresented:$layout) { LayoutStudio(folder:$folder,size:$size) }
         .sheet(isPresented:$quick) {
             QuickList(library:library,existing:folder.apps) { items in
@@ -148,10 +153,13 @@ struct FolderEditorView: View {
                 Button {more = true} label: { Image(systemName:"ellipsis").frame(width:side,height:side) }
             } else if folder.apps.indices.contains(i) && !folder.apps[i].isSpacer {
                 let item = folder.apps[i]
-                Button { toggle(item) } label: {
+                Button { if item.needsTarget { studio = item } else { toggle(item) } } label: {
                     AppIconView(app:item,size:side*folder.style.iconScale,cornerStyle:folder.style.cornerStyle,style:folder.style)
                         .matchedGeometryEffect(id:key(item),in:motion,properties:.frame,isSource:true)
                 }.buttonStyle(PressTile())
+                .overlay(alignment:.bottomTrailing) {
+                    if item.needsTarget { Image(systemName:"pencil.circle.fill").font(.caption).foregroundStyle(.white,.orange).allowsHitTesting(false) }
+                }
                 .contextMenu { Button("Sửa ứng dụng",systemImage:"pencil") { studio = item } }
                 .transition(.scale(scale:0.65).combined(with:.opacity))
             }

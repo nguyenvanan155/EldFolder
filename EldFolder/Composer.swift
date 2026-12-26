@@ -4,7 +4,7 @@ struct Panel: View {
     var style: FolderStyle
     var body: some View {
         Group {
-            if style.design.glass { GlassPanel(design:style.design) } else { switch style.backgroundStyle {
+            if style.design.glass || style.design.wallpaper != nil { GlassPanel(design:style.design) } else { switch style.backgroundStyle {
             case .solid: style.color1
             case .gradient: LinearGradient(colors:[style.color1,style.color2],startPoint:.top,endPoint:.bottom)
             case .transparent: Color.secondary.opacity(style.frostedTransparent ? 0.24 : 0.08)
@@ -37,7 +37,7 @@ struct Composer: View {
                         Text("Đơn sắc").tag(FolderBackgroundStyle.solid)
                         Text("Chuyển màu").tag(FolderBackgroundStyle.gradient)
                         Text("Trong suốt").tag(FolderBackgroundStyle.transparent)
-                    }.pickerStyle(.segmented).onChange(of:draft.style.backgroundStyle) { draft.style.transparent = false; draft.style.design.glass = false
+                    }.pickerStyle(.segmented).onChange(of:draft.style.backgroundStyle) { draft.style.transparent = false; draft.style.design.glass = false; draft.style.design.wallpaper = nil
                         if draft.style.backgroundStyle == .gradient && draft.style.colorHex1 == draft.style.colorHex2 {
                             draft.style.colorHex1 = "#5BD9FF"
                         } }

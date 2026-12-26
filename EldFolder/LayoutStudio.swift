@@ -33,18 +33,25 @@ struct LayoutStudio: View {
                 }
                 Section("Nền widget") {
                     Toggle("Liquid Glass",isOn:$folder.style.design.glass)
-                    if folder.style.design.glass {
-                        PhotosPicker(selection:$photo,matching:.images) {
-                            Label("Chọn ảnh nền",systemImage:"photo.on.rectangle")
-                        }
-                        if failed { Text("Không đọc được ảnh").foregroundStyle(.red) }
-                        if folder.style.design.wallpaper != nil {
-                            LabeledContent("Vị trí") { Slider(value:$folder.style.design.position,in:0...1) }
-                            LabeledContent("Độ mờ") { Slider(value:$folder.style.design.blur,in:0...0.15) }
-                            Button("Bỏ ảnh nền") { folder.style.design.wallpaper = nil }
-                        }
-                        Text("Chọn ảnh nền gốc, rồi căn theo vị trí widget. Mã FX2 chứa ảnh thu nhỏ. Khi chọn Trong suốt hoặc Nhuộm màu trên màn hình chính, iOS có thể thay nền.").font(.caption).foregroundStyle(.secondary)
+                    PhotosPicker(selection:$photo,matching:.images) {
+                        Label("Chọn ảnh nền",systemImage:"photo.on.rectangle")
                     }
+                    if failed { Text("Không đọc được ảnh").foregroundStyle(.red) }
+                    if folder.style.design.wallpaper != nil {
+                        Toggle("Căn theo màn hình iPhone 15 Plus",isOn:Binding(
+                            get:{folder.style.design.followScreen == true},set:{folder.style.design.followScreen = $0}))
+                        if folder.style.design.followScreen == true {
+                            Picker("Vị trí trên màn hình",selection:Binding(get:{folder.style.design.wallpaperSlot ?? 0},
+                                set:{folder.style.design.wallpaperSlot = $0})) {
+                                Text("Lớn ở trên").tag(0)
+                                Text("Vừa ở dưới").tag(1)
+                            }.pickerStyle(.segmented)
+                        }
+                        LabeledContent("Căn dọc") { Slider(value:$folder.style.design.position,in:0...1) }
+                        LabeledContent("Độ mờ") { Slider(value:$folder.style.design.blur,in:0...0.15) }
+                        Button("Bỏ ảnh nền") { folder.style.design.wallpaper = nil }
+                    }
+                    Text("Chọn ảnh chụp trang trống để giả lập trong suốt. Khi dùng Phủ màn hình, FolderX tự căn hai vùng ảnh. Mã tiện ích chứa bản thu nhỏ của ảnh.").font(.caption).foregroundStyle(.secondary)
                 }
                 Section("Biểu tượng") {
                     NavigationLink {
@@ -67,6 +74,13 @@ struct LayoutStudio: View {
                     guard let data = try? await item.loadTransferable(type:Data.self), let jpeg = UIImage(data:data)?.widgetJPEG(wallpaper:true) else { failed = true; return }
                     failed = false
                     folder.style.design.wallpaper = jpeg
+                    folder.style.design.glass = false
+                    folder.style.design.blur = 0
+                    folder.style.design.position = 0.5
+                    folder.style.design.wallpaperSlot = size == 1 ? 1 : 0
+                    folder.style.design.followScreen = (UIImage(data:jpeg)?.size.height ?? 0) > (UIImage(data:jpeg)?.size.width ?? 0)*1.95
+                    folder.style.opacity = 1
+                    folder.style.brightness = 0
                 }
             }
         }

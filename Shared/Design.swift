@@ -30,6 +30,7 @@ struct IconVariant: Codable, Hashable {
     var original: Bool?
 }
 struct CustomIcons: Codable, Hashable {
+    var resource: String?
     var storeID: String?
     var light: IconVariant?
     var dark: IconVariant?
@@ -42,6 +43,8 @@ struct WidgetDesign: Codable, Hashable {
     var layouts: [String:GridDimensions] = [:]
     var pack: IconPack?
     var glass = false
+    var followScreen: Bool?
+    var wallpaperSlot: Int?
     var wallpaper: Data?
     var position = 0.5
     var blur = 0.055
@@ -63,22 +66,30 @@ struct GlassPanel: View {
             let shape = RoundedRectangle(cornerRadius:min(32,min(w,h)*0.16),style:.continuous)
             ZStack {
                 if let data = design.wallpaper, let image = UIImage(data:data) {
-                    let scale = max(w/image.size.width,h/image.size.height) * 1.12
+                    let aligned = design.followScreen == true
+                    let lower = design.wallpaperSlot == 1
+                    let scale = max(w/image.size.width,h/image.size.height) * (aligned ? 1.155 : 1)
                     let height = image.size.height * scale
+                    let target = height * (lower ? 0.624 : 0.295)
+                    let offset = aligned ? (height/2-target)+(0.5-design.position)*height*0.25
+                                         : (height-h)*(0.5-design.position)
                     Image(uiImage:image).resizable()
+                        .widgetAccentedRenderingMode(.fullColor)
                         .frame(width:image.size.width * scale,height:height)
-                        .blur(radius:min(w,h)*min(0.18,max(0,design.blur)),opaque:true)
-                        .offset(y:(height-h)*(0.5-min(1,max(0,design.position)))*0.89)
+                        .blur(radius:min(w,h)*min(0.15,max(0,design.blur)),opaque:true)
+                        .offset(y:max((h-height)/2,min((height-h)/2,offset)))
                         .frame(width:w,height:h).clipped()
                 } else {
-                    Rectangle().fill(.ultraThinMaterial)
+                    LinearGradient(colors:[Color(hex:"716376"),Color(hex:"3E4659"),Color(hex:"483F47")],
+                                   startPoint:.topLeading,endPoint:.bottomTrailing)
                 }
-                LinearGradient(colors:[.white.opacity(0.22),.white.opacity(0.035),.black.opacity(0.09)],
-                               startPoint:.topLeading,endPoint:.bottomTrailing)
-                    .glassEffect(.clear,in:shape)
-                shape.strokeBorder(LinearGradient(colors:[.white.opacity(0.62),.white.opacity(0.06),.white.opacity(0.32)],
-                                                 startPoint:.topLeading,endPoint:.bottomTrailing),lineWidth:1)
-            }.frame(width:w,height:h).clipShape(shape)
+                if design.glass {
+                    LinearGradient(colors:[.white.opacity(0.18),.white.opacity(0.025),.black.opacity(0.06)],
+                                   startPoint:.topLeading,endPoint:.bottomTrailing)
+                    shape.strokeBorder(LinearGradient(colors:[.white.opacity(0.50),.white.opacity(0.05),.white.opacity(0.28)],
+                                                     startPoint:.topLeading,endPoint:.bottomTrailing),lineWidth:1)
+                }
+            }.frame(width:w,height:h).clipped()
         }.allowsHitTesting(false)
     }
 }

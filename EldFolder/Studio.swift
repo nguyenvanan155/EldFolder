@@ -8,17 +8,23 @@ extension UIImage {
         format.scale = 1
         format.opaque = true
         let ratio = size.width / max(1,size.height)
-        let w: CGFloat = wallpaper ? min(96,144*ratio) : 88
+        let w: CGFloat = wallpaper ? min(300,650*ratio) : 88
         let target = CGSize(width:w,height:wallpaper ? w/ratio : w)
         guard min(target.width,target.height) >= 2 else { return nil }
         let scale = max(target.width/size.width,target.height/size.height)
         let rect = CGRect(x:(target.width-size.width*scale)/2,y:(target.height-size.height*scale)/2,
                           width:size.width*scale,height:size.height*scale)
-        return UIGraphicsImageRenderer(size:target,format:format).image { _ in
+        let resized = UIGraphicsImageRenderer(size:target,format:format).image { _ in
             UIColor.white.setFill()
             UIRectFill(CGRect(origin:.zero,size:target))
             draw(in:rect)
-        }.jpegData(compressionQuality:wallpaper ? 0.48 : 0.72)
+        }
+        if wallpaper {
+            for quality:CGFloat in [0.68,0.45,0.28,0.12] {
+                if let jpeg = resized.jpegData(compressionQuality:quality), jpeg.count < 24000 { return jpeg }
+            }
+        }
+        return resized.jpegData(compressionQuality:wallpaper ? 0.10 : 0.72)
     }
 }
 
@@ -124,6 +130,7 @@ struct AppStudio: View {
     @State private var schemeStatus = ""
     @State private var photoError = false
     @State private var reading = false
+    @State private var lookup = false
     private var bid: String { (draft.bundleID ?? "").trimmingCharacters(in:.whitespacesAndNewlines) }
     private var url: URL? { LaunchRoute.resolve(AppItem.normalizedScheme(draft.urlScheme),.scheme)?.url }
     private var valid: Bool {
@@ -176,6 +183,7 @@ struct AppStudio: View {
                 icons
                 Section("Thông tin ứng dụng") {
                     TextField("Tên ứng dụng",text:$draft.name)
+                    Button("Ghép với App Store",systemImage:"magnifyingglass") { lookup = true }
                     Text("Bundle ID").font(.subheadline.bold())
                     TextField("com.example.app",text:Binding(get:{draft.bundleID ?? ""},set:{draft.bundleID = $0}))
                         .onChange(of:draft.bundleID) { bundleStatus = "" }
@@ -213,6 +221,20 @@ struct AppStudio: View {
                         save(draft)
                         close()
                     }.disabled(!valid || reading)
+                }
+            }
+            .sheet(isPresented:$lookup) {
+                AppStoreSearchView(seed:draft.name) { matches in
+                    guard let match = matches.first else { return }
+                    draft.bundleID = match.bundleID
+                    draft.trackID = match.trackID
+                    draft.artworkURL = match.artworkURL
+                    draft.urlScheme = match.urlScheme
+                    draft.openingMethod = .auto
+                    var custom = draft.custom ?? CustomIcons()
+                    custom.storeID = match.bundleID
+                    draft.custom = custom
+                    lookup = false
                 }
             }
             .onAppear {
