@@ -7,6 +7,7 @@ struct FolderEditorView: View {
     @State private var size = 0
     @State private var copied = false
     @State private var adding = false
+    @State private var store = false
     @State private var help = false
     @State private var light = false
     @State private var more = false
@@ -18,7 +19,7 @@ struct FolderEditorView: View {
     private var capacity: Int { cols * rows }
     private var side: CGFloat { size == 2 ? 32 : 43 }
     private var animation: Animation? { reduced ? nil : .spring(duration:0.36,bounce:0.19) }
-    private func key(_ item: AppItem) -> String { item.name + "|" + item.urlScheme }
+    private func key(_ item: AppItem) -> String { (item.bundleID ?? item.name) + "|" + item.urlScheme }
     private var catalog: [AppItem] {
         var seen = Set<String>()
         return (library + folder.apps).filter {
@@ -58,6 +59,7 @@ struct FolderEditorView: View {
                 Image(systemName:"magnifyingglass").foregroundStyle(.secondary)
                 TextField("Tìm ứng dụng",text:$query)
                 if !query.isEmpty { Button { query = "" } label: { Image(systemName:"xmark.circle.fill") } }
+                Button("App Store") { store = true }.font(.subheadline.bold()).fixedSize()
                 Button { adding = true } label: { Image(systemName:"plus.circle.fill") }
             }.padding(10).background(.quaternary,in:RoundedRectangle(cornerRadius:13)).padding(.horizontal,12)
             ScrollView {
@@ -75,6 +77,13 @@ struct FolderEditorView: View {
         }
         .sheet(isPresented:$help) { WidgetHelp() }
         .sheet(isPresented:$more) { ExpandedFolder(folder:folder) }
+        .sheet(isPresented:$store) {
+            AppStoreSearchView(seed:query) { items in
+                for item in items where !folder.apps.contains(where: {$0.sameApp(as:item)}) { toggle(item) }
+                query = ""
+                store = false
+            }
+        }
         .sheet(isPresented:$adding) {
             AddAppsView { items in
                 for item in items where !folder.apps.contains(where: {key($0)==key(item)}) { toggle(item) }

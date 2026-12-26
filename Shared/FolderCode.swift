@@ -15,7 +15,7 @@ struct FolderCode: Codable {
         let ids = folder.apps.prefix(49).map { item -> Int in
             if item.isSpacer { return 0 }
             if let i = AppCatalog.all.firstIndex(where: {
-                $0.urlScheme == item.urlScheme && $0.name == item.name
+                $0.urlScheme == item.urlScheme && $0.name == item.name && $0.bundleID == item.bundleID
             }) { return i + 1 }
             extras.append(item)
             return -extras.count
@@ -50,7 +50,7 @@ struct FolderCode: Codable {
                 item = value.extras[-key-1]
             } else { return nil }
             item.openingMethod = value.methods?[String(pos)] ?? item.openingMethod
-            item.id = "fx-\(pos)-\(key)-\(item.trackID ?? 0)"
+            if key > 0 { item.id = "fx-\(pos)-\(key)-\(item.trackID ?? 0)" }
             items.append(item)
         }
         return Folder(id: value.id, name: "FolderX", apps: items, style: value.style ?? FolderStyle(), sortOrder: value.overflow ? -1 : 0)

@@ -296,6 +296,8 @@ struct FolderWidgetView: View {
         if entry.actions.indices.contains(index), let action = entry.actions[index] {
             Button(intent: RunSystemShortcutIntent(shortcut: action)) { icon }
                 .buttonStyle(.plain)
+        } else if let id = app.bundleID, useBundle(id, method:app.openingMethod) {
+            BundleTile(identifier:id, host:app.openingMethod == .backgroundBundle) { icon }
         } else if let route = app.launchRoute {
             OneTapButton(route: route) { icon }
         } else { icon }
@@ -336,7 +338,7 @@ struct EldFolderWidget: Widget {
 struct EldFolderWidgetBundle: WidgetBundle {
     var body: some Widget {
         EldFolderWidget()
-        ComparisonWidget()
+        BundleTestWidget()
         DirectGrid()
     }
 }

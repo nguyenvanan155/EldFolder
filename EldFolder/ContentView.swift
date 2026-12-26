@@ -17,6 +17,7 @@ struct ContentView: View {
     @State private var help = false
     @State private var tab = 0
     @State private var search = ""
+    @State private var store = false
     @State private var adding = false
     @State private var picked: AppItem?
     @State private var library: [AppItem] = {
@@ -129,9 +130,24 @@ struct ContentView: View {
         editing = f
     }
 
+    private func insert(_ items:[AppItem]) {
+        for app in items {
+            if let i = library.firstIndex(where: { $0.sameApp(as:app) }) {
+                library.remove(at:i)
+            }
+            library.insert(app,at:0)
+            Task {
+                if !IconStore.hasBundled(app), let icon = await IconStore.fetchIcon(for:app),
+                   let i = library.firstIndex(where: {$0.id == app.id}) { library[i].iconFileName = icon }
+            }
+        }
+    }
     private var apps: some View {
         NavigationStack {
             List {
+                Button { store = true } label: {
+                    Label("Tìm trên App Store",systemImage:"magnifyingglass.circle.fill").font(.headline)
+                }
                 ForEach(library.filter {search.isEmpty || $0.name.localizedCaseInsensitiveContains(search)}) { item in
                     Button { picked = item } label: {
                         HStack {
@@ -151,18 +167,23 @@ struct ContentView: View {
             }.navigationTitle("Ứng dụng")
             .searchable(text:$search,prompt:"Tìm trong danh mục")
             .toolbar { Button { adding = true } label:{Image(systemName:"plus")} }
+            .sheet(isPresented:$store) {
+                AppStoreSearchView(seed:search) { items in
+                    insert(items)
+                    store = false
+                    search = ""
+                }
+            }
             .sheet(isPresented:$adding) {
                 AddAppsView { items in
-                    for app in items where !library.contains(where: {$0.name == app.name && $0.urlScheme == app.urlScheme}) {
-                        library.insert(app,at:0)
-                    }
+                    insert(items)
                     adding = false
                 }
             }
             .confirmationDialog("Thêm vào thư mục",isPresented:Binding(get:{picked != nil},set:{if !$0 {picked = nil}}),titleVisibility:.visible,presenting:picked) { item in
                 ForEach(folders) { f in
                     Button(f.name) {
-                        if let i = folders.firstIndex(where: {$0.id == f.id}), !folders[i].apps.contains(where: {$0.name == item.name && $0.urlScheme == item.urlScheme}) {
+                        if let i = folders.firstIndex(where: {$0.id == f.id}), !folders[i].apps.contains(where: {$0.sameApp(as:item)}) {
                             folders[i].apps.append(item)
                             Haptics.tap()
                         }
@@ -191,10 +212,10 @@ struct WidgetHelp: View {
                 Section("FolderX • Thư mục") {
                     Text("Trong màn hình sửa, nhấn Sao chép mã tiện ích. Thêm FolderX • Thư mục trên màn hình chính, nhấn giữ → Sửa tiện ích → dán vào Mã thư mục. Dán lại khi đổi nội dung.")
                     Text("Mã có thể chứa liên kết cá nhân. Chỉ lưu trong bộ nhớ tạm trên máy 15 phút. Tối đa 49 vị trí, ô … mở phần còn lại.")
-                    Text("Một số liên kết mở trang web. Hãy dùng Direct để chọn app đã cài.")
+                    Text("Với ứng dụng có Bundle ID, chế độ tự động sẽ thử mở từ widget trước. Không tự chuyển sang Safari khi bị từ chối.")
                 }
-                Section("Test A/B/C") {
-                    Text("Thử cùng một app ở từng cột. A dùng nút HTTPS, B dùng liên kết HTTPS và C dùng URL của app. Trong trình sửa thư mục, chọn Cách mở, lưu lựa chọn rồi dán mã mới vào widget Thư mục.")
+                Section("FolderX • Bundle ID") {
+                    Text("Hàng D yêu cầu mở bằng Bundle ID từ widget. Hàng E dùng tiến trình chạy nền. Chọn Cách mở trong thư mục nếu muốn đổi riêng cho từng ứng dụng.")
                 }
                 Section("FolderX Direct") {
                     Text("Sửa tiện ích → chọn ô → Get Started → Open App… → chọn app. Tránh Open trong nhóm Facebook, Instagram vì có thể hiện thêm lựa chọn.")

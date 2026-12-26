@@ -5,7 +5,8 @@ links = {}
 def read(url):
     with urllib.request.urlopen(url, timeout=9) as r:
         return r.read(2_000_000)
-ids = [str(a['trackID']) for a in apps if a.get('trackID')][:90]
+apps = apps[:90] + [a for a in apps[90:] if a.get("trackID") == 1235601864]
+ids = [str(a['trackID']) for a in apps if a.get('trackID')]
 for country in ['vn','us']:
     for i in range(0,len(ids),40):
         try:
@@ -29,5 +30,5 @@ def fetch(a):
         if data[:2] in [b'\x89P',b'\xff\xd8']:
             (out/(bid+('.jpg' if data[:2] == b'\xff\xd8' else '.png'))).write_bytes(data)
     except Exception: pass
-with cf.ThreadPoolExecutor(8) as pool: list(pool.map(fetch,apps[:90]))
+with cf.ThreadPoolExecutor(8) as pool: list(pool.map(fetch,apps))
 print("Icons packaged:",len(list(out.glob("*.*"))))

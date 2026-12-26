@@ -13,6 +13,12 @@ import Foundation
         precondition(LaunchRoute.resolve("fb://profile/123",.auto)?.url.absoluteString == "fb://profile/123")
         precondition(LaunchRoute.resolve("eldfolder://launch",.auto) == nil)
         precondition(LaunchRoute.resolve("https://example.org/path",.auto)?.method == .link)
+        precondition(useBundle("com.facebook.Facebook",method:.auto))
+        precondition(useBundle("com.burbn.instagram",method:.backgroundBundle))
+        precondition(!useBundle("com.facebook.Messenger",method:.scheme))
+        precondition(!useBundle("fb://",method:.widgetBundle))
+        precondition(!useBundle("com..test",method:.auto))
+        precondition(!useBundle(nil,method:.auto))
         print("Route tests OK", LaunchRoute.associated.count)
     }
 }

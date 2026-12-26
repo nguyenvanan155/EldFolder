@@ -2243,5 +2243,13 @@
   "symbol": "fork.knife",
   "colorHex": "#00A651",
   "bundleID": "com.yazio.ios"
+ },
+ {
+  "name": "TikTok VN",
+  "urlScheme": "snssdk1233://",
+  "bundleID": "com.ss.iphone.ugc.Ame",
+  "trackID": 1235601864,
+  "symbol": "music.note",
+  "colorHex": "#000000"
  }
 ]

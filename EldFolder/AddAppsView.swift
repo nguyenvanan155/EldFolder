@@ -8,10 +8,10 @@ struct AddAppsView: View {
 
     var body: some View {
         TabView {
+            AppStoreSearchView(onAdd: finish)
+                .tabItem { Label("App Store", systemImage: "magnifyingglass") }
             InstalledScanView(onAdd: finish)
                 .tabItem { Label("addApps.installed", systemImage: "iphone") }
-            AppStoreSearchView(onAdd: finish)
-                .tabItem { Label("addApps.appStore", systemImage: "magnifyingglass") }
             ManualAddView(onAdd: finish)
                 .tabItem { Label("addApps.manual", systemImage: "link") }
         }
@@ -147,174 +147,6 @@ struct InstalledScanView: View {
     }
 }
 
-// MARK: - b) Tìm trên App Store (iTunes Search API)
-
-private struct ITunesResult: Decodable, Identifiable {
-    let trackId: Int
-    let trackName: String
-    let bundleId: String?
-    let artworkUrl512: String?
-    let artworkUrl100: String?
-    let trackViewUrl: String?
-
-    var id: Int { trackId }
-    var artwork: String? { artworkUrl512 ?? artworkUrl100 }
-}
-
-private struct ITunesSearchResponse: Decodable {
-    let results: [ITunesResult]
-}
-
-struct AppStoreSearchView: View {
-    let onAdd: ([AppItem]) -> Void
-    @State private var query = ""
-    @State private var results: [ITunesResult] = []
-    @State private var isLoading = false
-    @State private var picked: ITunesResult?
-    @State private var schemeText = ""
-    @State private var searchTask: Task<Void, Never>?
-    @State private var searchFailed = false
-    @State private var hasSearched = false
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            List(results) { result in
-                Button {
-                    picked = result
-                    // Điền sẵn scheme nếu danh mục có app này
-                    schemeText = AppCatalog.entry(bundleID: result.bundleId)?.urlScheme ?? ""
-                } label: {
-                    HStack(spacing: 12) {
-                        AsyncImage(url: URL(string: result.artwork ?? "")) { image in
-                            image.resizable().scaledToFill()
-                        } placeholder: {
-                            RoundedRectangle(cornerRadius: 9)
-                                .fill(Color.secondary.opacity(0.2))
-                        }
-                        .frame(width: 40, height: 40)
-                        .clipShape(RoundedRectangle(cornerRadius: 9))
-                        Text(result.trackName).foregroundStyle(.primary)
-                    }
-                }
-            }
-            .overlay {
-                if isLoading {
-                    ProgressView()
-                } else if searchFailed {
-                    ContentUnavailableView("addApps.searchError",
-                                           systemImage: "wifi.exclamationmark")
-                } else if hasSearched && results.isEmpty {
-                    ContentUnavailableView.search(text: query)
-                }
-            }
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("common.close") { dismiss() }
-                }
-            }
-            .searchable(text: $query, prompt: Text("addApps.storeSearchPlaceholder"))
-            .onSubmit(of: .search) {
-                searchTask?.cancel()
-                searchTask = Task { await search() }
-            }
-            .onChange(of: query) { _, newValue in
-                if newValue.trimmingCharacters(in: .whitespaces).isEmpty {
-                    searchTask?.cancel()
-                    results = []
-                    hasSearched = false
-                    searchFailed = false
-                }
-            }
-            .navigationTitle("addApps.appStore")
-            .sheet(item: $picked) { result in
-                NavigationStack {
-                    Form {
-                        Section {
-                            HStack(spacing: 12) {
-                                AsyncImage(url: URL(string: result.artwork ?? "")) { image in
-                                    image.resizable().scaledToFill()
-                                } placeholder: {
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .fill(Color.secondary.opacity(0.2))
-                                }
-                                .frame(width: 56, height: 56)
-                                .clipShape(RoundedRectangle(cornerRadius: 12))
-                                Text(result.trackName).font(.headline)
-                            }
-                        }
-                        Section {
-                            TextField("addApps.scheme", text: $schemeText)
-                                .textInputAutocapitalization(.never)
-                                .autocorrectionDisabled()
-                        } footer: {
-                            Text("addApps.schemeHint")
-                        }
-                    }
-                    .navigationTitle(result.trackName)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("common.cancel") { picked = nil }
-                        }
-                        ToolbarItem(placement: .confirmationAction) {
-                            Button("common.add") {
-                                let catalog = AppCatalog.entry(bundleID: result.bundleId)
-                                let item = AppItem(
-                                    name: result.trackName,
-                                    urlScheme: schemeText.trimmingCharacters(in: .whitespaces),
-                                    bundleID: result.bundleId,
-                                    trackID: result.trackId,
-                                    appStoreURL: result.trackViewUrl,
-                                    artworkURL: result.artwork,
-                                    symbol: catalog?.symbol ?? "",
-                                    colorHex: catalog?.colorHex ?? "#5B5BD6")
-                                // Đóng sheet xác nhận trước, rồi mới đóng cả sheet thêm app
-                                picked = nil
-                                Task {
-                                    try? await Task.sleep(for: .milliseconds(350))
-                                    onAdd([item])
-                                }
-                            }
-                        }
-                    }
-                }
-                .presentationDetents([.medium])
-            }
-        }
-    }
-
-    private func search() async {
-        let term = query.trimmingCharacters(in: .whitespaces)
-        guard !term.isEmpty else { return }
-        isLoading = true
-        searchFailed = false
-        defer { isLoading = false }
-
-        var components = URLComponents(string: "https://itunes.apple.com/search")
-        components?.queryItems = [
-            URLQueryItem(name: "term", value: term),
-            URLQueryItem(name: "entity", value: "software"),
-            URLQueryItem(name: "country",
-                         value: Locale.current.region?.identifier ?? "US"),
-            URLQueryItem(name: "limit", value: "30"),
-        ]
-        guard let url = components?.url else { return }
-        do {
-            let (data, response) = try await URLSession.shared.data(from: url)
-            guard !Task.isCancelled,
-                  term == query.trimmingCharacters(in: .whitespaces) else { return }
-            guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-                searchFailed = true
-                return
-            }
-            results = try JSONDecoder().decode(ITunesSearchResponse.self, from: data).results
-            hasSearched = true
-        } catch {
-            if !Task.isCancelled { searchFailed = true }
-        }
-    }
-}
-
 // MARK: - c) Thêm thủ công
 
 struct ManualAddView: View {
@@ -322,6 +154,15 @@ struct ManualAddView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
     @State private var scheme = ""
+    @State private var bundle = ""
+    @State private var result = ""
+    private var bid: String { bundle.trimmingCharacters(in:.whitespacesAndNewlines) }
+    private var schemeURL: URL? { LaunchRoute.resolve(AppItem.normalizedScheme(scheme),.scheme)?.url }
+    private var canSave: Bool {
+        if name.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty { return false }
+        if itemType != 0 { return !scheme.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty }
+        return (bid.isEmpty || validBundle(bid)) && (scheme.isEmpty || schemeURL != nil) && (validBundle(bid) || schemeURL != nil)
+    }
     @State private var photoItem: PhotosPickerItem?
     @State private var iconImage: UIImage?
     @State private var itemType = 0 // 0 app, 1 web, 2 phím tắt
@@ -337,11 +178,29 @@ struct ManualAddView: View {
                     }
                     .pickerStyle(.segmented)
                     TextField("manual.name", text: $name)
+                    if itemType == 0 {
+                        Text("Bundle ID").font(.subheadline.bold())
+                        TextField("com.example.app",text:$bundle)
+                            .textInputAutocapitalization(.never).autocorrectionDisabled()
+                        Button("Thử mở bằng Bundle ID",systemImage:"play.fill") {
+                            result = LaunchCheck.request(bid,from:"App")
+                        }.disabled(!validBundle(bid)).buttonStyle(.borderless)
+                        Text("URL Scheme").font(.subheadline.bold())
+                    }
                     TextField(itemType == 1 ? "manual.url"
                               : itemType == 2 ? "manual.shortcutName" : "manual.scheme",
                               text: $scheme)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                    if itemType == 0 {
+                        Button("Thử mở bằng URL Scheme",systemImage:"play.fill") {
+                            guard let url = schemeURL else { return }
+                            UIApplication.shared.open(url) { success in
+                                result = success ? "Đã gửi URL" : "iOS không mở được URL"
+                            }
+                        }.disabled(schemeURL == nil).buttonStyle(.borderless)
+                        if !result.isEmpty { Text(result).font(.caption).foregroundStyle(.secondary) }
+                    }
                     PhotosPicker(selection: $photoItem, matching: .images) {
                         HStack {
                             Label("manual.chooseIcon", systemImage: "photo.on.rectangle")
@@ -355,7 +214,7 @@ struct ManualAddView: View {
                         }
                     }
                 } footer: {
-                    Text("manual.hint")
+                    Text(itemType == 0 ? "Chỉ cần Bundle ID hoặc URL Scheme. Nếu có cả hai, widget ưu tiên Bundle ID." : "Nhập tên và địa chỉ trang hoặc tên phím tắt.")
                 }
             }
             .navigationTitle("addApps.manual")
@@ -379,7 +238,7 @@ struct ManualAddView: View {
                         }
                         var item = AppItem(
                             name: name.trimmingCharacters(in: .whitespaces),
-                            urlScheme: finalScheme)
+                            urlScheme: finalScheme, bundleID: itemType == 0 && !bid.isEmpty ? bid : nil)
                         if let iconImage {
                             let fileName = "app-\(item.id).png"
                             if IconStore.save(image: iconImage,
@@ -389,12 +248,10 @@ struct ManualAddView: View {
                         }
                         onAdd([item])
                     }
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty
-                              || scheme.trimmingCharacters(in: .whitespaces).isEmpty
-                              || (itemType == 0
-                                  && !AppItem(name: "x", urlScheme: scheme).hasValidScheme))
+                    .disabled(!canSave)
                 }
             }
+            .onChange(of: itemType) { scheme = ""; result = "" }
             .onChange(of: photoItem) { _, item in
                 guard let item else { return }
                 Task {

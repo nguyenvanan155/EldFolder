@@ -1,10 +1,12 @@
 import Foundation
 
 enum OpeningMethod: String, Codable, CaseIterable {
-    case auto, intent, link, scheme
+    case auto, intent, link, scheme, widgetBundle, backgroundBundle
     var title: String {
         switch self {
         case .auto: return "Tự động"
+        case .widgetBundle: return "D · Widget"
+        case .backgroundBundle: return "E · Chạy nền"
         case .intent: return "A · Nút HTTPS"
         case .link: return "B · Liên kết HTTPS"
         case .scheme: return "C · URL của app"
@@ -47,4 +49,15 @@ struct LaunchRoute {
         }
         return Self(method:.scheme,url:raw)
     }
+}
+
+func validBundle(_ id:String) -> Bool {
+    let parts = id.split(separator:".",omittingEmptySubsequences:false)
+    return id.utf8.count <= 255 && parts.count > 1 &&
+        parts.allSatisfy { !$0.isEmpty && $0.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") } }
+}
+
+func useBundle(_ id: String?, method: OpeningMethod) -> Bool {
+    guard let id, validBundle(id) else { return false }
+    return method == .auto || method == .widgetBundle || method == .backgroundBundle
 }

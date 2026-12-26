@@ -205,6 +205,10 @@ struct AppItem: Codable, Identifiable, Hashable {
         } && prefix.first!.isLetter
     }
 
+    func sameApp(as other: AppItem) -> Bool {
+        if let id = bundleID, let second = other.bundleID { return id == second && urlScheme == other.urlScheme }
+        return name == other.name && urlScheme == other.urlScheme && bundleID == other.bundleID
+    }
     var openingMethod: OpeningMethod = .auto
 
     var targetString: String {
