@@ -28,14 +28,31 @@ enum IconStore {
         URL(fileURLWithPath: fileName).lastPathComponent
     }
 
-    private static let imageCache = NSCache<NSString, UIImage>()
+    private static let imageCache: NSCache<NSString,UIImage> = {
+        let cache = NSCache<NSString,UIImage>()
+        cache.countLimit = 56
+        return cache
+    }()
 
-    static func bundledURL(_ app: AppItem) -> URL? {
-        if let key = app.custom?.resource, key.hasPrefix("seed-"), !key.contains("/"),
-           let local = Bundle.main.url(forResource:key,withExtension:"png",subdirectory:"BundledIcons") { return local }
-        guard let bid = app.artID, !bid.contains("/") else { return nil }
-        return Bundle.main.url(forResource: bid, withExtension: "jpg", subdirectory: "BundledIcons")
-            ?? Bundle.main.url(forResource: bid, withExtension: "png", subdirectory: "BundledIcons")
+    static func bundledURL(_ app: AppItem, useVideo: Bool = false) -> URL? {
+        let local: URL?
+        if let key = app.custom?.resource, key.hasPrefix("seed-"), !key.contains("/") {
+            local = Bundle.main.url(forResource:key,withExtension:"png",subdirectory:"BundledIcons")
+        } else { local = nil }
+        if useVideo, let local { return local }
+        guard let bid = app.artID, !bid.contains("/") else { return local }
+        return Bundle.main.url(forResource:bid,withExtension:"jpg",subdirectory:"BundledIcons")
+            ?? Bundle.main.url(forResource:bid,withExtension:"png",subdirectory:"BundledIcons")
+            ?? local
+    }
+
+    static func bundledImage(_ app: AppItem, useVideo: Bool) -> UIImage? {
+        guard let url = bundledURL(app,useVideo:useVideo) else { return nil }
+        let key = url.absoluteString as NSString
+        if let image = imageCache.object(forKey:key) { return image }
+        guard let image = thumbnail(url) else { return nil }
+        imageCache.setObject(image,forKey:key)
+        return image
     }
 
     static func hasBundled(_ app: AppItem) -> Bool { bundledURL(app) != nil }
@@ -55,17 +72,21 @@ enum IconStore {
             return cached
         }
         let url = dir.appendingPathComponent(name)
+        guard let image = thumbnail(url) else { return nil }
+        imageCache.setObject(image, forKey: name as NSString)
+        return image
+    }
+
+    private static func thumbnail(_ url:URL) -> UIImage? {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceThumbnailMaxPixelSize: 180,
+            kCGImageSourceThumbnailMaxPixelSize: 216,
             kCGImageSourceCreateThumbnailWithTransform: true,
         ]
         guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
         else { return nil }
-        let image = UIImage(cgImage: cg)
-        imageCache.setObject(image, forKey: name as NSString)
-        return image
+        return UIImage(cgImage:cg)
     }
 
     @discardableResult

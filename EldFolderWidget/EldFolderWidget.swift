@@ -4,48 +4,6 @@ import WidgetKit
 
 // MARK: - Cấu hình widget (giữ lâu widget → Sửa widget)
 
-struct FolderEntity: AppEntity {
-    var id: String
-    var name: String
-    var appsCount: Int = 0
-
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = "widget.folder"
-    static var defaultQuery = FolderQuery()
-
-    var displayRepresentation: DisplayRepresentation {
-        DisplayRepresentation(
-            title: "\(name)",
-            subtitle: "\(String(format: String(localized: "folder.appsCount"), appsCount))")
-    }
-}
-
-struct FolderQuery: EntityQuery {
-    func entities(for identifiers: [String]) async throws -> [FolderEntity] {
-        let folders = FolderStore.load()
-        // Thư mục đã xóa: trả placeholder để màn hình cấu hình
-        // không bị trống khó hiểu
-        return identifiers.map { id in
-            if let folder = folders.first(where: { $0.id == id }) {
-                return FolderEntity(id: folder.id, name: folder.name,
-                                    appsCount: folder.apps.count)
-            }
-            return FolderEntity(id: id, name: String(localized: "folders.new"))
-        }
-    }
-
-    func suggestedEntities() async throws -> [FolderEntity] {
-        FolderStore.load().map {
-            FolderEntity(id: $0.id, name: $0.name, appsCount: $0.apps.count)
-        }
-    }
-
-    func defaultResult() async -> FolderEntity? {
-        FolderStore.load().first.map {
-            FolderEntity(id: $0.id, name: $0.name, appsCount: $0.apps.count)
-        }
-    }
-}
-
 enum GridSizeOption: String, AppEnum {
     case auto, twoByTwo, threeByThree, fourByFour, threeBySeven, sixBySix
 
@@ -75,13 +33,13 @@ struct SelectFolderIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "widget.folder"
     static var description = IntentDescription("widget.description")
 
-    @Parameter(title: "Mã thư mục • dán từ FolderX") var folderCode: String?
-
-    @Parameter(title: "Trang có sẵn (1, 2, 3… hoặc 0 để dùng mã)",default:0)
-    var presetPage: Int
-
-    @Parameter(title: "widget.folder")
+    @Parameter(title: "Thư mục")
     var folder: FolderEntity?
+
+    @Parameter(title: "Mã FX2 (tùy chọn)") var folderCode: String?
+
+    // Preserve configurations saved by version 0.7.
+    @Parameter(title:"Trang cũ", default:0) var presetPage: Int
 
     @Parameter(title: "widget.gridSize", default: .auto)
     var gridSize: GridSizeOption
@@ -92,6 +50,16 @@ struct SelectFolderIntent: WidgetConfigurationIntent {
 
     @Parameter(title: "widget.customRows", default: 0)
     var customRows: Int
+
+    static var parameterSummary: some ParameterSummary {
+        Summary {
+            \.$folder
+            \.$folderCode
+            \.$gridSize
+            \.$customColumns
+            \.$customRows
+        }
+    }
 }
 
 // MARK: - Timeline (tĩnh, chỉ nạp lại khi dữ liệu đổi)
@@ -108,7 +76,7 @@ struct FolderEntry: TimelineEntry {
 
 struct Provider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> FolderEntry {
-        FolderEntry(date: .now, folder: .sample, gridSize: .auto)
+        FolderEntry(date: .now, folder: Personal.initial ?? .sample, gridSize: .auto)
     }
 
     func snapshot(for configuration: SelectFolderIntent, in context: Context) async -> FolderEntry {
@@ -125,14 +93,7 @@ struct Provider: AppIntentTimelineProvider {
     /// Widget tự tải icon thật nếu App Group không đồng bộ được
     /// với app chính (ký sideload hay mất App Group).
     private func entryWithIcons(for configuration: SelectFolderIntent, family:WidgetFamily) async -> FolderEntry {
-        var result = entry(for: configuration)
-        let page = configuration.presetPage
-        if !Personal.items.isEmpty, (family == .systemLarge || family == .systemMedium),
-           (page > 0 || ((configuration.folderCode ?? "").isEmpty && (configuration.folder == nil || (configuration.folder?.id == "default" && !FolderStore.isAppGroupAvailable)))) {
-            let index = min(max(page,1),(Personal.items.count + 53)/54)-1
-            let preset = Personal.pane(Personal.folder,page:index,lower:family == .systemMedium)
-            result = FolderEntry(date:.now,folder:preset,gridSize:.auto)
-        }
+        var result = entry(for:configuration, family:family)
         var folder = result.folder
         var changed = false
         let pending = folder.apps.prefix(49).filter { !$0.isSpacer && !IconStore.hasBundled($0) && !IconStore.fileExists(fileName: $0.iconFileName) }
@@ -156,30 +117,53 @@ struct Provider: AppIntentTimelineProvider {
         return result
     }
 
-    private func entry(for configuration: SelectFolderIntent) -> FolderEntry {
-        let folders = FolderStore.load()
-        let code = configuration.folderCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        let custom = FolderCode.decode(code)
-        if !code.isEmpty && custom == nil {
-            return FolderEntry(date: .now, folder: Folder(name: ""), gridSize: .auto, invalid: true)
+    private func entry(for configuration: SelectFolderIntent, family:WidgetFamily) -> FolderEntry {
+        let choice = configuration.folder
+        let code = configuration.folderCode?.trimmingCharacters(in:.whitespacesAndNewlines) ?? ""
+        let id = choice?.id ?? ""
+        let legacy = !id.hasPrefix("fx:")
+        let pagePrefix = FolderEntity.pagePrefix
+        let folder: Folder?
+        if id.hasPrefix(pagePrefix) || (legacy && configuration.presetPage > 0) {
+            let requested = Int(id.dropFirst(pagePrefix.count)) ?? (max(1,configuration.presetPage)-1)
+            let page = min(max(requested,0),max(0,(Personal.items.count-1)/54))
+            let start = page*54 + (family == .systemMedium ? 36 : 0)
+            let limit = family == .systemMedium ? 18 : 36
+            var source = Personal.folder
+            source.apps = Array(source.apps.dropFirst(start).prefix(limit))
+            folder = source
+        } else if id == FolderEntity.codeID || (legacy && !code.isEmpty) {
+            folder = FolderCode.decode(code)
+        } else if let choice {
+            let shared = FolderStore.isAppGroupAvailable && FolderStore.hasSavedFolders
+                ? FolderStore.load().first(where:{$0.id == choice.folderID}) : nil
+            if let shared {
+                folder = shared
+            } else if let value = choice.snapshot {
+                folder = FolderCode.decode(value)
+            } else if choice.folderID == Personal.folderID && !FolderStore.hasSavedFolders {
+                folder = Personal.initial
+            } else if choice.folderID == "default" && !FolderStore.hasSavedFolders {
+                folder = .sample
+            } else {
+                folder = FolderStore.load().first(where:{$0.id == choice.folderID})
+            }
+        } else {
+            folder = FolderQuery.choices().first ?? Personal.initial
         }
-        let folder = custom ?? folders.first { $0.id == configuration.folder?.id }
-            ?? folders.first
-            ?? .sample
-        // Widget để Auto thì theo cỡ lưới mặc định trong Cài đặt
-        var grid = configuration.gridSize.gridSize
-        if grid == .auto {
-            grid = FolderStore.loadSettings().defaultGridSize
+        guard let folder else {
+            return FolderEntry(date:.now, folder:Folder(name:""), gridSize:.auto, invalid:true)
         }
-        return FolderEntry(date: .now, folder: folder, gridSize: grid,
-                           customColumns: configuration.customColumns,
-                           customRows: configuration.customRows)
+        let grid = configuration.gridSize.gridSize
+        return FolderEntry(date:.now,folder:folder,gridSize:grid == .auto ? FolderStore.loadSettings().defaultGridSize : grid,
+                           customColumns:configuration.customColumns,customRows:configuration.customRows)
     }
 }
 
 // MARK: - Giao diện
 
 struct FolderWidgetView: View {
+    @Environment(\.displayScale) private var displayScale
     @Environment(\.widgetFamily) private var family
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.colorSchemeContrast) private var contrast
@@ -199,15 +183,16 @@ struct FolderWidgetView: View {
                 : (isAccessory || !entry.actions.isEmpty ? entry.gridSize.rows(for:family) : layout.rows)
             let spacing: CGFloat = isAccessory ? 3 : 6
             let inset: CGFloat = isAccessory ? 4 : 20 // lề hai phía, vì đã tắt content margins
-            let cell = min(
+            let rawCell = min(
                 (geo.size.width - inset - spacing * CGFloat(columns - 1)) / CGFloat(columns),
                 (geo.size.height - inset - spacing * CGFloat(rows - 1)) / CGFloat(rows)
             )
+            let cell = floor(rawCell * displayScale) / displayScale
             let apps = Array(entry.folder.apps.prefix(columns * rows))
 
-            VStack {
+            VStack(spacing:0) {
                 Spacer(minLength: 0)
-                if entry.invalid { Text("Dán lại mã thư mục từ FolderX").font(.caption).padding() } else if apps.isEmpty {
+                if entry.invalid { Text("Chọn lại thư mục hoặc chọn Dùng mã đã dán và nhập mã FX2.").font(.caption).padding() } else if apps.isEmpty {
                     emptyState
                 } else {
                     VStack(spacing: spacing) {
@@ -284,7 +269,7 @@ struct FolderWidgetView: View {
     private func cellView(_ app: AppItem, size: CGFloat, index: Int) -> some View {
         let showName = entry.folder.style.showNames
             && family != .accessoryRectangular && family != .accessoryCircular
-        let iconSize = size * entry.folder.style.iconScale * (showName ? 0.78 : 1)
+        let iconSize = (size * entry.folder.style.iconScale * (showName ? 0.78 : 1) * displayScale).rounded() / displayScale
         let icon = VStack(spacing: 1) {
             AppIconView(app: app, size: iconSize,
                         cornerStyle: entry.folder.style.cornerStyle, style:entry.folder.style)
@@ -345,7 +330,7 @@ struct EldFolderWidget: Widget {
             FolderWidgetView(entry: entry)
         }
         .configurationDisplayName("FolderX • Thư mục")
-        .description("Chạm để mở app. Dán mã một lần cho cả thư mục. Không cần chọn Phím tắt.")
+        .description("Chọn thư mục riêng cho từng widget. Chỉ dán mã khi chọn Dùng mã đã dán.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
                             .accessoryRectangular, .accessoryCircular])
         .contentMarginsDisabled()

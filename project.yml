@@ -11,8 +11,8 @@ settings:
     CLANG_ENABLE_OBJC_ARC: YES
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1,2"
-    MARKETING_VERSION: "0.7"
-    CURRENT_PROJECT_VERSION: "7"
+    MARKETING_VERSION: "0.8"
+    CURRENT_PROJECT_VERSION: "8"
     CODE_SIGN_STYLE: Automatic
 
 targets:
@@ -29,8 +29,8 @@ targets:
     info:
       path: EldFolder/Info.plist
       properties:
-        CFBundleShortVersionString: "0.7"
-        CFBundleVersion: "7"
+        CFBundleShortVersionString: "0.8"
+        CFBundleVersion: "8"
         CFBundleDisplayName: FolderX
         CFBundleLocalizations: [en, vi]
         UILaunchScreen: {}
@@ -112,8 +112,8 @@ targets:
     info:
       path: EldFolderWidget/Info.plist
       properties:
-        CFBundleShortVersionString: "0.7"
-        CFBundleVersion: "7"
+        CFBundleShortVersionString: "0.8"
+        CFBundleVersion: "8"
         CFBundleDisplayName: FolderX
         CFBundleLocalizations: [en, vi]
         NSExtension:

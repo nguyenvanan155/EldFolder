@@ -22,8 +22,7 @@ struct AppIconView: View {
     }
 
     private var bundledIcon: UIImage? {
-        guard let url = IconStore.bundledURL(app) else { return nil }
-        return UIImage(contentsOfFile: url.path)
+        IconStore.bundledImage(app,useVideo:style?.iconAppearance == "dark")
     }
 
     var body: some View {
@@ -42,13 +41,14 @@ struct AppIconView: View {
                     }.foregroundStyle(ink)
                     .overlay(RoundedRectangle(cornerRadius:radius).strokeBorder(ink.opacity(0.19)))
             } else if let image = variant?.photo.flatMap({ UIImage(data:$0) })
-                ?? IconStore.loadImage(fileName: app.iconFileName)
-                ?? bundledIcon {
+                ?? bundledIcon
+                ?? IconStore.loadImage(fileName: app.iconFileName) {
 
                 Image(uiImage: image)
                     .resizable()
+                    .interpolation(.high)
                     .widgetAccentedRenderingMode(.fullColor)
-                    .scaledToFill()
+                    .scaledToFit()
             } else {
                 RoundedRectangle(cornerRadius: radius)
                     .fill(app.color.gradient)

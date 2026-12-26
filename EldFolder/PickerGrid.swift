@@ -147,8 +147,10 @@ struct FolderEditorView: View {
     }
     @ViewBuilder private func slot(_ i:Int) -> some View {
         ZStack {
-            RoundedRectangle(cornerRadius:side*0.23)
-                .strokeBorder(.secondary.opacity(0.42),style:StrokeStyle(lineWidth:1,dash:[4,3]))
+            if !folder.apps.indices.contains(i) || folder.apps[i].isSpacer {
+                RoundedRectangle(cornerRadius:side*0.23)
+                    .strokeBorder(.secondary.opacity(0.42),style:StrokeStyle(lineWidth:1,dash:[4,3]))
+            }
             if capacity > 1 && i == capacity-1 && folder.apps.count > capacity {
                 Button {more = true} label: { Image(systemName:"ellipsis").frame(width:side,height:side) }
             } else if folder.apps.indices.contains(i) && !folder.apps[i].isSpacer {
@@ -172,16 +174,17 @@ struct FolderEditorView: View {
         return Button { toggle(item) } label: {
             VStack(spacing:3) {
                 ZStack(alignment:.topTrailing) {
-                    if selected { AppIconView(app:actual,size:47,style:folder.style).opacity(0.35) }
+
                     if selected {
+                        AppIconView(app:actual,size:47,style:folder.style)
                         Image(systemName:"checkmark.circle.fill").symbolRenderingMode(.palette)
-                            .foregroundStyle(.white,.blue).font(.caption).offset(x:2,y:-2)
+                            .foregroundStyle(.white,.blue).font(.caption).background(.white,in:Circle()).offset(x:2,y:-2)
                     } else {
                         AppIconView(app:item,size:47).matchedGeometryEffect(id:key(item),in:motion,isSource:true)
                     }
                 }
-                Text(actual.name).font(.system(size:10)).lineLimit(1).minimumScaleFactor(0.8)
-            }
+                Text(actual.name).font(.system(size:10)).lineLimit(1).minimumScaleFactor(0.8).frame(height:13)
+            }.frame(maxWidth:.infinity,alignment:.center)
         }.buttonStyle(PressTile())
         .contextMenu { Button(selected ? "Sửa ứng dụng" : "Sửa rồi thêm",systemImage:"pencil") { studio = actual } }
     }

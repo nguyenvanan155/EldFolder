@@ -43,7 +43,7 @@ struct ContentView: View {
                 let oldIDs = Set(other.map(\.id))
                 library = Personal.items.filter { !oldIDs.contains($0.id) } + other
                 if !folders.contains(where:{$0.id == Personal.folderID}) {
-                    folders.insert(Personal.folder,at:0)
+                    folders.insert(Personal.initial ?? Personal.folder,at:0)
                 }
                 FolderStore.save(folders)
                 UserDefaults.standard.set(try? JSONEncoder().encode(library),forKey:"library")
@@ -270,7 +270,7 @@ struct WidgetHelp: View {
         NavigationStack {
             List {
                 Section("FolderX • Thư mục") {
-                    Text("Trong màn hình sửa, nhấn Sao chép mã tiện ích. Thêm FolderX • Thư mục trên màn hình chính, nhấn giữ → Sửa tiện ích → dán vào Mã thư mục. Dán lại khi đổi nội dung.")
+                    Text("Nhấn giữ widget → Sửa tiện ích → Thư mục. Chọn tên thư mục bạn đã lưu. Mục Tất cả app dùng thứ tự gốc. Để dùng mã, chọn Dùng mã đã dán rồi dán mã FX2 vào ô bên dưới.")
                     Text("Nhấn giữ icon trong thư mục để sửa. Mã có thể chứa ảnh và liên kết cá nhân. Chỉ lưu trong bộ nhớ tạm trên máy 15 phút. Tối đa 49 vị trí, ô … mở phần còn lại.")
                     Text("Với ứng dụng có Bundle ID, chế độ tự động sẽ thử mở từ widget trước. Không tự chuyển sang Safari khi bị từ chối.")
                 }

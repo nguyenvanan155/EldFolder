@@ -8,7 +8,7 @@ extension UIImage {
         format.scale = 1
         format.opaque = true
         let ratio = size.width / max(1,size.height)
-        let w: CGFloat = wallpaper ? min(300,650*ratio) : 88
+        let w: CGFloat = wallpaper ? min(300,650*ratio) : 180
         let target = CGSize(width:w,height:wallpaper ? w/ratio : w)
         guard min(target.width,target.height) >= 2 else { return nil }
         let scale = max(target.width/size.width,target.height/size.height)
@@ -24,7 +24,7 @@ extension UIImage {
                 if let jpeg = resized.jpegData(compressionQuality:quality), jpeg.count < 24000 { return jpeg }
             }
         }
-        return resized.jpegData(compressionQuality:wallpaper ? 0.10 : 0.72)
+        return resized.jpegData(compressionQuality:wallpaper ? 0.10 : 0.86)
     }
 }
 

@@ -6,7 +6,7 @@ struct LaunchSettings: View {
         List {
             Section {
                 Text("Tự động dùng D khi có Bundle ID. Nếu D không mở, chọn E để thử chạy nền. A/B/C là các cách cũ dùng liên kết.")
-                Text("Sao chép lại mã thư mục sau khi đổi, rồi dán vào FolderX • Thư mục.").foregroundStyle(.secondary)
+                Text("Khi dùng mã FX2, hãy sao chép lại mã sau khi đổi.").foregroundStyle(.secondary)
             }
             ForEach($folder.apps) { $app in
                 if !app.isSpacer {

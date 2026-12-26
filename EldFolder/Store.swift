@@ -11,7 +11,7 @@ private struct StoreRow: Decodable, Identifiable {
     var item: AppItem {
         let known = AppCatalog.entry(bundleID:bundleId)
         return AppItem(name:trackName,urlScheme:known?.urlScheme ?? "",bundleID:bundleId,
-                       trackID:trackId,appStoreURL:trackViewUrl,artworkURL:artworkUrl100 ?? artworkUrl512,
+                       trackID:trackId,appStoreURL:trackViewUrl,artworkURL:artworkUrl512 ?? artworkUrl100,
                        symbol:known?.symbol ?? "",colorHex:known?.colorHex ?? "#4775FF")
     }
 }

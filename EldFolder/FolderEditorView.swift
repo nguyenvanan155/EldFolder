@@ -52,7 +52,7 @@ struct FolderOptions: View {
                     Label(copied ? "Đã sao chép" : "Sao chép mã tiện ích", systemImage: copied ? "checkmark.circle.fill" : "doc.on.doc")
                         .contentTransition(.symbolEffect(.replace))
                 }
-                Text("Dán vào Sửa tiện ích → Mã thư mục. Sao chép lại sau khi chỉnh sửa. Mã chứa tối đa 49 ô, kể cả liên kết cá nhân.").font(.caption).foregroundStyle(.secondary)
+                Text("Trong Sửa tiện ích, chọn Thư mục → Dùng mã đã dán rồi dán mã. Sao chép lại sau khi chỉnh sửa. Mã chứa tối đa 49 ô, kể cả liên kết cá nhân.").font(.caption).foregroundStyle(.secondary)
                 let capacity = [9, 18, 36, 8][previewSize]
                 if folder.apps.count > capacity && previewSize == 3 {
                     Text(String(format: String(localized: "folderDetail.hiddenApps"),

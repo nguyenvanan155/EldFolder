@@ -27,7 +27,7 @@ struct ScreenLayout: View {
                     pane(true)
                     if !status.isEmpty { Text(status).font(.subheadline.bold()).foregroundStyle(.secondary) }
                     Button("Chọn ảnh nền và lưới",systemImage:"photo") { design = true }
-                    Text("Đặt hai widget FolderX • Thư mục cùng trang. Sao chép từng mã rồi dán vào Mã thư mục của widget tương ứng. Để Trang có sẵn, số hàng và số cột ở 0. Dán lại sau khi thay đổi.").font(.footnote).foregroundStyle(.secondary)
+                    Text("Đặt hai widget FolderX • Thư mục cùng trang. Sao chép từng mã rồi dán vào Mã FX2 của widget tương ứng. Chọn Thư mục → Dùng mã đã dán, để hàng và cột ở 0. Dán lại sau khi thay đổi.").font(.footnote).foregroundStyle(.secondary)
                 }.padding(.horizontal,24)
             }.navigationTitle("Phủ màn hình").navigationBarTitleDisplayMode(.inline)
             .toolbar { Button("Xong") { close() } }

@@ -26,6 +26,10 @@ enum FolderStore {
     /// false khi entitlement App Group bị tool ký gỡ mất.
     static var isAppGroupAvailable: Bool { containerURL != nil }
 
+    static var hasSavedFolders: Bool {
+        defaults.data(forKey:foldersKeyV2) != nil || defaults.data(forKey:foldersKeyV1) != nil
+    }
+
     // MARK: Thư mục
 
     /// - Parameter migrate: chỉ app chính mới di trú dữ liệu v1;
