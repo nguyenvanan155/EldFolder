@@ -205,7 +205,7 @@ struct FolderWidgetView: View {
                             HStack(spacing: spacing) {
                                 ForEach(0..<columns, id: \.self) { column in
                                     let index = row * columns + column
-                                    if index == columns * rows - 1, (entry.folder.apps.count > columns * rows || entry.folder.sortOrder == -1),
+                                    if columns * rows > 1, index == columns * rows - 1, (entry.folder.apps.count > columns * rows || entry.folder.sortOrder == -1),
                                        !isAccessory, entry.actions.isEmpty, let url = URL(string: "eldfolder://folder/" + entry.folder.id) {
                                         Link(destination: url) {
                                             Image(systemName: "ellipsis").font(.headline)

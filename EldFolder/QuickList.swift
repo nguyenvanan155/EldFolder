@@ -220,9 +220,11 @@ struct QuickList: View {
             }
             .sheet(isPresented:$store) {
                 AppStoreSearchView(seed:storeQuery) { items in
+                    let skipped = Set(suggestions.map(\.launchKey)).subtracting(checked)
                     extra += items
                     store = false
                     review()
+                    checked.subtract(skipped)
                     unknown.removeAll { $0 == storeQuery }
                 }
             }

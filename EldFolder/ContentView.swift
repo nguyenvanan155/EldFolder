@@ -202,7 +202,9 @@ struct ContentView: View {
                 ForEach(folders) { f in
                     Button(f.name) {
                         if let i = folders.firstIndex(where: {$0.id == f.id}), !folders[i].apps.contains(where: {$0.sameApp(as:item)}) {
-                            folders[i].apps.append(item)
+                            var value = item
+                            value.id = UUID().uuidString
+                            folders[i].apps.append(value)
                             Haptics.tap()
                         }
                     }

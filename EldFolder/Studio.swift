@@ -216,7 +216,7 @@ struct AppStudio: View {
                 }
             }
             .onAppear {
-                if draft.custom?.storeID == nil, let id = draft.bundleID {
+                if draft.custom?.storeID == nil, let id = draft.bundleID, !id.isEmpty {
                     var config = draft.custom ?? CustomIcons()
                     config.storeID = id
                     draft.custom = config

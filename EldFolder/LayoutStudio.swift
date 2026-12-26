@@ -81,7 +81,9 @@ struct LayoutStudio: View {
                     ForEach(0..<grid.columns,id:\.self) { column in
                         let i = row*grid.columns+column
                         Group {
-                            if folder.apps.indices.contains(i), !folder.apps[i].isSpacer {
+                            if i > 0, i == grid.rows*grid.columns-1, folder.apps.count > i+1 {
+                                Image(systemName:"ellipsis")
+                            } else if folder.apps.indices.contains(i), !folder.apps[i].isSpacer {
                                 let app = folder.apps[i]
                                 VStack(spacing:0) {
                                     AppIconView(app:app,size:cell*folder.style.iconScale*(folder.style.showNames ? 0.78 : 1),

@@ -26,7 +26,7 @@ struct FolderEditorView: View {
     private func key(_ item: AppItem) -> String { (item.bundleID ?? item.name) + "|" + item.urlScheme }
     private var catalog: [AppItem] {
         var seen = Set<String>()
-        return (folder.apps + library).filter {
+        return (library + folder.apps).filter {
             !$0.isSpacer && seen.insert(key($0)).inserted && (query.isEmpty || $0.name.localizedCaseInsensitiveContains(query))
         }
     }
@@ -48,8 +48,9 @@ struct FolderEditorView: View {
                 Button { quick = true } label: { Label("AI App List",systemImage:"text.viewfinder") }
             }.padding(.horizontal).font(.subheadline.bold())
             preview
+            Text("Nhấn giữ icon để sửa tên, ảnh và cách mở").font(.caption2).foregroundStyle(.secondary)
             if folder.apps.count > capacity {
-                Button("+\(folder.apps.count-capacity+1) trong mục …") { more = true }.font(.caption)
+                Button("Xem tất cả \(folder.apps.count) mục") { more = true }.font(.caption)
             }
             HStack {
                 Button {
@@ -104,7 +105,15 @@ struct FolderEditorView: View {
         .sheet(isPresented:$more) { ExpandedFolder(folder:folder) }
         .sheet(isPresented:$store) {
             AppStoreSearchView(seed:query) { items in
-                for item in items where !folder.apps.contains(where: {$0.sameApp(as:item)}) { toggle(item) }
+                for item in items {
+                    if let i = folder.apps.firstIndex(where:{$0.sameApp(as:item)}) {
+                        if item.custom != nil {
+                            var updated = item
+                            updated.id = folder.apps[i].id
+                            folder.apps[i] = updated
+                        }
+                    } else { toggle(item) }
+                }
                 query = ""
                 store = false
             }
@@ -135,7 +144,7 @@ struct FolderEditorView: View {
         ZStack {
             RoundedRectangle(cornerRadius:side*0.23)
                 .strokeBorder(.secondary.opacity(0.42),style:StrokeStyle(lineWidth:1,dash:[4,3]))
-            if i == capacity-1 && folder.apps.count > capacity {
+            if capacity > 1 && i == capacity-1 && folder.apps.count > capacity {
                 Button {more = true} label: { Image(systemName:"ellipsis").frame(width:side,height:side) }
             } else if folder.apps.indices.contains(i) && !folder.apps[i].isSpacer {
                 let item = folder.apps[i]
@@ -143,7 +152,6 @@ struct FolderEditorView: View {
                     AppIconView(app:item,size:side*folder.style.iconScale,cornerStyle:folder.style.cornerStyle,style:folder.style)
                         .matchedGeometryEffect(id:key(item),in:motion,properties:.frame,isSource:true)
                 }.buttonStyle(PressTile())
-        .contextMenu { Button(selected ? "Sửa ứng dụng" : "Sửa rồi thêm",systemImage:"pencil") { studio = item } }
                 .contextMenu { Button("Sửa ứng dụng",systemImage:"pencil") { studio = item } }
                 .transition(.scale(scale:0.65).combined(with:.opacity))
             }
@@ -151,11 +159,12 @@ struct FolderEditorView: View {
     }
 
     private func tile(_ item:AppItem) -> some View {
+        let actual = folder.apps.first {key($0)==key(item)} ?? item
         let selected = folder.apps.contains {key($0)==key(item)}
         return Button { toggle(item) } label: {
             VStack(spacing:3) {
                 ZStack(alignment:.topTrailing) {
-                    if selected { AppIconView(app:item,size:47).opacity(0.35) }
+                    if selected { AppIconView(app:actual,size:47,style:folder.style).opacity(0.35) }
                     if selected {
                         Image(systemName:"checkmark.circle.fill").symbolRenderingMode(.palette)
                             .foregroundStyle(.white,.blue).font(.caption).offset(x:2,y:-2)
@@ -163,10 +172,10 @@ struct FolderEditorView: View {
                         AppIconView(app:item,size:47).matchedGeometryEffect(id:key(item),in:motion,isSource:true)
                     }
                 }
-                Text(item.name).font(.system(size:10)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(actual.name).font(.system(size:10)).lineLimit(1).minimumScaleFactor(0.8)
             }
         }.buttonStyle(PressTile())
-        .contextMenu { Button(selected ? "Sửa ứng dụng" : "Sửa rồi thêm",systemImage:"pencil") { studio = item } }
+        .contextMenu { Button(selected ? "Sửa ứng dụng" : "Sửa rồi thêm",systemImage:"pencil") { studio = actual } }
     }
     private func toggle(_ item: AppItem) {
         var item = item
