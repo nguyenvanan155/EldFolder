@@ -2,8 +2,13 @@ import SwiftUI
 
 @main
 struct EldFolderApp: App {
+    @Environment(\.scenePhase) private var phase
+    @AppStorage("foregroundCount") private var count = 0
     var body: some Scene {
         WindowGroup { ContentView().tint(.blue) }
+            .onChange(of: phase, initial: true) { _, state in
+                if state == .active { count += 1 }
+            }
     }
 }
 

@@ -296,8 +296,8 @@ struct FolderWidgetView: View {
         if entry.actions.indices.contains(index), let action = entry.actions[index] {
             Button(intent: RunSystemShortcutIntent(shortcut: action)) { icon }
                 .buttonStyle(.plain)
-        } else if let url = app.url, !["file", "data", "javascript", "eldfolder"].contains(url.scheme?.lowercased() ?? "") {
-            Link(destination: url) { icon }
+        } else if let route = app.launchRoute {
+            OneTapButton(route: route) { icon }
         } else { icon }
     }
 
@@ -325,7 +325,7 @@ struct EldFolderWidget: Widget {
             FolderWidgetView(entry: entry)
         }
         .configurationDisplayName("FolderX • Thư mục")
-        .description("Dán mã thư mục trong Sửa tiện ích. Chạm vào biểu tượng để mở liên kết.")
+        .description("Chạm để mở app. Dán mã một lần cho cả thư mục. Không cần chọn Phím tắt.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge,
                             .accessoryRectangular, .accessoryCircular])
         .contentMarginsDisabled()
@@ -336,6 +336,7 @@ struct EldFolderWidget: Widget {
 struct EldFolderWidgetBundle: WidgetBundle {
     var body: some Widget {
         EldFolderWidget()
+        ComparisonWidget()
         DirectGrid()
     }
 }

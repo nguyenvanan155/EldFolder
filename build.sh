@@ -1,6 +1,9 @@
 #!/bin/bash
 set -euo pipefail
 xcodebuild -version
+checkdir=$(mktemp -d)
+xcrun --sdk macosx swiftc Shared/Routes.swift scripts/verify.swift -o "$checkdir/check"
+"$checkdir/check"
 xcrun --sdk iphoneos --show-sdk-version
 if ! command -v xcodegen >/dev/null; then
   brew install xcodegen

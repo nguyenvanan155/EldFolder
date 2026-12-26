@@ -6,6 +6,7 @@ struct FolderCode: Codable {
     let id: String
     let apps: [Int]
     let overflow: Bool
+    var methods: [String:OpeningMethod]? = nil
     let extras: [AppItem]
     let style: FolderStyle?
 
@@ -19,8 +20,12 @@ struct FolderCode: Codable {
             extras.append(item)
             return -extras.count
         }
-        let value = Self(id: folder.id, apps: ids, overflow: folder.apps.count > 49, extras: extras,
+        var value = Self(id: folder.id, apps: ids, overflow: folder.apps.count > 49, extras: extras,
                          style: folder.style == FolderStyle() ? nil : folder.style)
+        for (i, app) in folder.apps.prefix(49).enumerated() where app.openingMethod != .auto {
+            if value.methods == nil { value.methods = [:] }
+            value.methods?[String(i)] = app.openingMethod
+        }
         guard let bytes = try? JSONEncoder().encode(value),
               let packed = try? (bytes as NSData).compressed(using: .zlib) else { return nil }
         return "FX2-" + (packed as Data).base64EncodedString()
@@ -44,6 +49,7 @@ struct FolderCode: Codable {
             } else if key < 0 && key >= -value.extras.count {
                 item = value.extras[-key-1]
             } else { return nil }
+            item.openingMethod = value.methods?[String(pos)] ?? item.openingMethod
             item.id = "fx-\(pos)-\(key)-\(item.trackID ?? 0)"
             items.append(item)
         }

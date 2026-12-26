@@ -205,81 +205,16 @@ struct AppItem: Codable, Identifiable, Hashable {
         } && prefix.first!.isLetter
     }
 
-    /// Link chạm vào ô: ưu tiên scheme, không có scheme thì App Store.
-    /// Lưu ý: WidgetKit Link không báo khi scheme mở thất bại, nên không
-    /// thể tự fallback sau khi chạm — chỉ chọn đích đúng ngay từ đầu.
-    /// Universal link của app phổ biến: mở thẳng app đích,
-    /// không bị iOS hỏi "Mở trong ...?" như custom scheme.
-    static let universalLinks: [String: String] = [
-        "instagram": "https://www.instagram.com/",
-        "fb": "https://www.facebook.com/",
-        "fb-messenger": "https://m.me/",
-        "youtube": "https://www.youtube.com/",
-        "snssdk1233": "https://www.tiktok.com/",
-        "tg": "https://t.me/",
-        "whatsapp": "https://wa.me/",
-        "spotify": "https://open.spotify.com/",
-        "twitter": "https://x.com/",
-        "barcelona": "https://www.threads.net/",
-        "googlegmail": "https://mail.google.com/",
-        "comgooglemaps": "https://maps.google.com/",
-        "discord": "https://discord.com/app",
-        "github": "https://github.com/",
-        "chatgpt": "https://chatgpt.com/",
-        "shopee": "https://shopee.vn/",
-        "zalo": "https://zalo.me/",
-        "linkedin": "https://www.linkedin.com/",
-        "pinterest": "https://www.pinterest.com/",
-        "reddit": "https://www.reddit.com/",
-        "twitch": "https://www.twitch.tv/",
-        "netflix": "https://www.netflix.com/",
-        "zoomus": "https://zoom.us/",
-        "ms-outlook": "https://outlook.live.com/",
-        "googledrive": "https://drive.google.com/",
-        "googlephotos": "https://photos.google.com/",
-        "youtube-music": "https://music.youtube.com/",
-        "lazada": "https://www.lazada.vn/",
-        "tiki": "https://tiki.vn/",
-        "grab": "https://www.grab.com/vn/",
-        "be": "https://be.com.vn/",
-        "momo": "https://momo.vn/",
-        "zalopay": "https://zalopay.vn/",
-        "vnpay": "https://vnpay.vn/",
-        "notion": "https://www.notion.so/",
-        "figma": "https://www.figma.com/",
-        "canva": "https://www.canva.com/",
-        "dropbox": "https://www.dropbox.com/",
-        "evernote": "https://www.evernote.com/",
-        "trello": "https://trello.com/",
-        "slack": "https://slack.com/",
-        "viber": "https://www.viber.com/",
-        "skype": "https://www.skype.com/",
-        "weixin": "https://www.wechat.com/",
-        "kakaotalk": "https://www.kakaocorp.com/",
-        "line": "https://line.me/",
-        "signal": "https://signal.org/",
-    ]
+    var openingMethod: OpeningMethod = .auto
 
-    var url: URL? {
-        let schemeName = urlScheme.split(separator: ":").first.map(String.init) ?? ""
-        if let universal = AppItem.universalLinks[schemeName],
-           let u = URL(string: universal) { return u }
-        if hasValidScheme, let u = URL(string: AppItem.normalizedScheme(urlScheme)) { return u }
-        if let appStoreURL { return URL(string: appStoreURL) }
-        return nil
+    var targetString: String {
+        if !urlScheme.isEmpty { return AppItem.normalizedScheme(urlScheme) }
+        if let catalog = AppCatalog.entry(bundleID: bundleID) { return catalog.urlScheme }
+        return appStoreURL ?? ""
     }
-
+    var launchRoute: LaunchRoute? { LaunchRoute.resolve(targetString, openingMethod) }
+    var url: URL? { launchRoute?.url }
     var color: Color { Color(hex: colorHex) }
-    /// URL để đặt vào Link của widget: đi qua app chính rồi
-    /// app chính mở scheme đích (widget không mở thẳng app khác).
-    var launchURL: URL? {
-        guard let target = url else { return nil }
-        var components = URLComponents()
-        components.scheme = "eldfolder"
-        components.host = "launch"
-        components.queryItems = [URLQueryItem(name: "target", value: target.absoluteString)]
-        return components.url
-    }
 
     var initial: String {
         String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased()
@@ -287,7 +222,7 @@ struct AppItem: Codable, Identifiable, Hashable {
 
     private enum CodingKeys: String, CodingKey {
         case id, name, urlScheme, urlString, bundleID, trackID, appStoreURL
-        case iconFileName, artworkURL, symbol, colorHex, isSpacer
+        case iconFileName, artworkURL, symbol, colorHex, isSpacer, openingMethod
     }
 
     init(from decoder: Decoder) throws {
@@ -304,6 +239,7 @@ struct AppItem: Codable, Identifiable, Hashable {
         artworkURL = try c.decodeIfPresent(String.self, forKey: .artworkURL)
         symbol = try c.decodeIfPresent(String.self, forKey: .symbol) ?? ""
         colorHex = try c.decodeIfPresent(String.self, forKey: .colorHex) ?? "#5B5BD6"
+        openingMethod = try c.decodeIfPresent(OpeningMethod.self, forKey: .openingMethod) ?? .auto
         isSpacer = try c.decodeIfPresent(Bool.self, forKey: .isSpacer) ?? false
     }
 
@@ -319,6 +255,7 @@ struct AppItem: Codable, Identifiable, Hashable {
         try c.encodeIfPresent(artworkURL, forKey: .artworkURL)
         try c.encode(symbol, forKey: .symbol)
         try c.encode(colorHex, forKey: .colorHex)
+        if openingMethod != .auto { try c.encode(openingMethod, forKey:.openingMethod) }
         try c.encode(isSpacer, forKey: .isSpacer)
     }
 }

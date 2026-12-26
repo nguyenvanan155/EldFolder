@@ -193,6 +193,9 @@ struct WidgetHelp: View {
                     Text("Mã có thể chứa liên kết cá nhân. Chỉ lưu trong bộ nhớ tạm trên máy 15 phút. Tối đa 49 vị trí, ô … mở phần còn lại.")
                     Text("Một số liên kết mở trang web. Hãy dùng Direct để chọn app đã cài.")
                 }
+                Section("Test A/B/C") {
+                    Text("Thử cùng một app ở từng cột. A dùng nút HTTPS, B dùng liên kết HTTPS và C dùng URL của app. Trong trình sửa thư mục, chọn Cách mở, lưu lựa chọn rồi dán mã mới vào widget Thư mục.")
+                }
                 Section("FolderX Direct") {
                     Text("Sửa tiện ích → chọn ô → Get Started → Open App… → chọn app. Tránh Open trong nhóm Facebook, Instagram vì có thể hiện thêm lựa chọn.")
                     Text("Nếu thiếu hình, dán mã thư mục cùng thứ tự vào Mã icon. Mã không thay đổi hành động. Nhỏ 9, vừa 18, lớn 36 ô.")

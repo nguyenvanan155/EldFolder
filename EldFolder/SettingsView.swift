@@ -15,6 +15,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                LaunchMonitor()
                 Section {
                     Picker("settings.defaultGrid", selection: $settings.defaultGridSize) {
                         ForEach(GridSize.allCases) { size in

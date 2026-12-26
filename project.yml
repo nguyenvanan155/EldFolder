@@ -9,8 +9,8 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1,2"
-    MARKETING_VERSION: "0.3"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "0.4"
+    CURRENT_PROJECT_VERSION: "4"
     CODE_SIGN_STYLE: Automatic
 
 targets:
@@ -27,6 +27,8 @@ targets:
     info:
       path: EldFolder/Info.plist
       properties:
+        CFBundleShortVersionString: "0.4"
+        CFBundleVersion: "4"
         CFBundleDisplayName: FolderX
         CFBundleLocalizations: [en, vi]
         UILaunchScreen: {}
@@ -108,6 +110,8 @@ targets:
     info:
       path: EldFolderWidget/Info.plist
       properties:
+        CFBundleShortVersionString: "0.4"
+        CFBundleVersion: "4"
         CFBundleDisplayName: FolderX
         CFBundleLocalizations: [en, vi]
         NSExtension:

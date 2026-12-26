@@ -49,6 +49,9 @@ struct FolderEditorView: View {
                     Label(copied ? "Đã sao chép":"Sao chép mã tiện ích",systemImage:copied ? "checkmark.circle.fill":"doc.on.doc")
                 }.font(.subheadline.bold())
                 Spacer()
+                NavigationLink { LaunchSettings(folder:$folder) } label: {
+                    Label("Cách mở",systemImage:"bolt.fill").font(.caption.bold())
+                }
                 Button {help = true} label:{ Image(systemName:"questionmark.circle") }
             }.padding(.horizontal)
             HStack {
